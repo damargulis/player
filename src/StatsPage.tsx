@@ -1,7 +1,9 @@
 import {Album, Artist, Genre, Track} from './redux/actionTypes';
 import {loadState} from './backup/cloudBackup';
 import * as log from './eventLog';
+import {loadRepair} from './library/integrity';
 import {loadMusicState} from './backup/musicBackup';
+import {playability, subscribePlayability} from './library/playability';
 import * as React from 'react';
 import {connect} from 'react-redux';
 import './StatsPage.css';
@@ -109,6 +111,8 @@ function formatDuration(ms: number): string {
 }
 
 class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
+
+  private stopWatchingPlayability?: () => void;
   constructor(props: StatsPageProps) {
     super(props);
     this.state = {
@@ -123,6 +127,14 @@ class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
 
   public componentDidMount(): void {
     this.setState({plays: log.readPlays()});
+    // the format scan finishes in the background after launch
+    this.stopWatchingPlayability = subscribePlayability(() => this.forceUpdate());
+  }
+
+  public componentWillUnmount(): void {
+    if (this.stopWatchingPlayability) {
+      this.stopWatchingPlayability();
+    }
   }
 
   public render(): JSX.Element {
@@ -204,6 +216,52 @@ class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
             belongs — a visible range selector that some charts ignored was worse than none. */}
         {this.renderCoverage()}
         {this.renderBackups()}
+        {this.renderHealth()}
+      </div>
+    );
+  }
+
+  /**
+   * What the launch check found (`library/integrity.tsx`). From launch rather than live: a full
+   * check is ~70ms, and this page stays mounted, so a live one would cost that on every change.
+   */
+  private renderHealth(): JSX.Element {
+    const fixed = loadRepair();
+    const kinds = Object.keys(fixed);
+    const {scanning, unplayable} = playability();
+    const byReason: Record<string, string[]> = {};
+    unplayable.forEach((track) => {
+      byReason[track.reason] = (byReason[track.reason] || []).concat([track.name]);
+    });
+    return (
+      <div className="statsCoverage">
+        <h3>Library health</h3>
+        <table className="coverageTable">
+          <tbody>
+            {kinds.length ? kinds.map((kind) => (
+              <tr key={kind} className="backupWarn">
+                <td className="coverageName">⚠ Repaired</td>
+                <td>{`${kind}: ${fixed[kind].toLocaleString()}`}</td>
+              </tr>
+            )) : (
+              <tr>
+                <td className="coverageName">References</td>
+                <td>consistent at launch — every link between tracks, albums, artists and playlists checked</td>
+              </tr>
+            )}
+            {Object.keys(byReason).map((reason) => (
+              <tr key={reason} className="backupWarn">
+                <td className="coverageName">⚠ Unplayable</td>
+                <td>{`${byReason[reason].length} track(s) are ${reason}, which MyMusic cannot play: ` +
+                  `${byReason[reason].slice(0, 5).join(', ')}${byReason[reason].length > 5 ? ', …' : ''}`}</td>
+              </tr>
+            ))}
+            <tr>
+              <td className="coverageName">Formats</td>
+              <td>{scanning ? 'checking every file can be played…' : unplayable.length ? '' : 'every track is in a format MyMusic can play'}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     );
   }

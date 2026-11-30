@@ -4,11 +4,13 @@ import AlbumPage from './AlbumPage';
 import AlbumPicker from './AlbumPicker';
 import ArtistPage from './ArtistPage';
 import ArtistPicker from './ArtistPicker';
+import {findUnplayable} from './library/codecs';
 import ConcertsPage from './ConcertsPage';
 import DJPage from './DJPage';
-import {ipcRenderer} from 'electron';
+import {ipcRenderer, remote} from 'electron';
 import GenrePicker from './GenrePicker';
 import Header from './Header';
+import {describeDownloads, inDownloads} from './importGuard';
 import {boundTo} from './redux/memo';
 import NewTracksPage from './NewTracksPage';
 import PlaylistPage from './PlaylistPage';
@@ -17,6 +19,7 @@ import PlaylistTypePicker from './PlaylistTypePicker';
 import React from 'react';
 import Dropzone from 'react-dropzone';
 import {connect} from 'react-redux';
+import SceneBoundary from './SceneBoundary';
 import {
   getAlbumById, getAllAlbums, getAllArtists, getAllTracks, getArtistById,
 } from './redux/selectors';
@@ -68,11 +71,13 @@ class MaxWindow extends React.Component<MaxWindowProps, MaxWindowState> {
   public render(): JSX.Element {
     return (
       <div id="max-window" >
-        <Header
-          goToAlbum={(albumId) => this.goToAlbum(albumId)}
-          goToArtist={(artistId) => this.goToArtist(artistId)}
-          goToTrack={(trackId) => this.goToTrack(trackId)}
-        />
+        <SceneBoundary label="The header">
+          <Header
+            goToAlbum={(albumId) => this.goToAlbum(albumId)}
+            goToArtist={(artistId) => this.goToArtist(artistId)}
+            goToTrack={(trackId) => this.goToTrack(trackId)}
+          />
+        </SceneBoundary>
         <div className="section">
           <div id="sidebar">
             <PlaylistTypePicker setType={(type) => this.setType(type)} />
@@ -91,7 +96,54 @@ class MaxWindow extends React.Component<MaxWindowProps, MaxWindowState> {
     );
   }
 
-  private onDrop(files: File[]): void {
+  private async onDrop(files: File[]): Promise<void> {
+    // Tracks are linked where they are, not copied, so anything imported from Downloads is lost
+    // when Downloads is cleaned out. Ask first; Cancel imports nothing at all.
+    const downloads = remote.app.getPath('downloads');
+    const risky = inDownloads(files as Array<File & {path: string}>, downloads);
+    if (risky.length) {
+      const all = files.filter((file) => file.type.split('/')[0] === 'audio').length;
+      const response = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+        buttons: ['Cancel', 'Import Anyway'],
+        cancelId: 0,
+        defaultId: 0,
+        detail: [
+          describeDownloads(risky, downloads),
+          'The library links to files where they are; it does not copy them. If Downloads is cleaned ' +
+            'out, these tracks are gone. Move them into your Music folder first, then import them from there.',
+        ].join('\n\n'),
+        message: risky.length === all
+          ? `${all === 1 ? 'This file is' : `All ${all} files are`} in your Downloads folder.`
+          : `${risky.length} of the ${all} files are in your Downloads folder.`,
+        type: 'warning',
+      });
+      if (response !== 1) {
+        return;
+      }
+    }
+    // Chromium cannot decode Apple Lossless and a few other formats; such a track imports
+    // fine and then never plays. 68 were in the library before anyone noticed.
+    const audio = (files as Array<File & {path: string}>).filter((file) => file.type.split('/')[0] === 'audio');
+    const unplayable = await findUnplayable(audio);
+    if (unplayable.length) {
+      const reasons = Array.from(new Set(unplayable.map((found) => found.reason)));
+      const response = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+        buttons: ['Cancel', 'Import Anyway'],
+        cancelId: 0,
+        defaultId: 0,
+        detail: [
+          unplayable.slice(0, 5).map((found) => found.file.name).join('\n') +
+            (unplayable.length > 5 ? `\n…and ${unplayable.length - 5} more` : ''),
+          `${reasons.join(', ')} cannot be played by MyMusic. Convert them first — in Music, ` +
+            'File → Convert → Create AAC Version — and import the AAC copies.',
+        ].join('\n\n'),
+        message: `${unplayable.length} of the ${audio.length} files cannot be played by MyMusic.`,
+        type: 'warning',
+      });
+      if (response !== 1) {
+        return;
+      }
+    }
     this.props.uploadFiles(files);
     this.setType('new');
   }
@@ -238,7 +290,9 @@ class MaxWindow extends React.Component<MaxWindowProps, MaxWindowState> {
     return this.state.scenes.map((el, i) => {
       return (
         <div key={i} style={{display: (i === this.state.curScene) ? 'initial' : 'none'}}>
+          <SceneBoundary label="This page" onBack={i > 0 ? () => this.goBack() : undefined}>
             {el}
+          </SceneBoundary>
         </div>
       );
     });

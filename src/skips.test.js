@@ -240,3 +240,23 @@ describe("nextAlbum marks an album skip", () => {
     expect(actions.nextAlbum().type).toBe("NEXT_ALBUM");
   });
 });
+
+/**
+ * A track that could not be played (Apple Lossless, which Chromium cannot decode) used to be
+ * recorded as a skip when the error handler moved on: 68 such tracks collected skips for songs
+ * nobody heard.
+ */
+describe("a track that could not be played", () => {
+  const {noteUnplayable, recordTrackChange: change} = require("./skips");
+
+  it("is not a skip when playback moves past it", () => {
+    noteUnplayable("lossless");
+    expect(change({albumIds: [], id: "lossless", skipCount: 0})).toEqual({});
+  });
+
+  it("excuses only that track, and only once", () => {
+    noteUnplayable("lossless");
+    expect(change({albumIds: [], id: "other", skipCount: 0}).track).toEqual({skipCount: 1});
+    expect(change({albumIds: [], id: "lossless", skipCount: 0}).track).toEqual({skipCount: 1});
+  });
+});

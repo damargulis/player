@@ -21,7 +21,7 @@ most of what they record is a bug that already happened once.
 
 ## Commands
 
-- `yarn electron-dev` — run the app in development (starts the CRA dev server on :3000 and Electron pointed at it). **A dev copy does nothing to the outside world on its own**: the offsite backups and stream catalog, the automatic concerts refresh, the bonjour advertisement and the global Cmd+8/9/0 are all off unless `MYMUSIC_DEV_EFFECTS` names them (`backup`, `concerts`, `bonjour`, `shortcuts`, comma-separated, or `all`) — `src/devSafety.tsx` and `public/devSafety.js`. Before that, a dev launch uploaded its own library to the real backup bucket, spent JamBase calls, and advertised itself to the phone as "MyMusic". Anything you click (Refresh, an extension) still runs, since that is intentional. Stop a dev copy by quitting it; `pkill` skips `will-quit` and used to leave its `dns-sd` advertiser running.
+- `yarn electron-dev` — run the app in development (starts the CRA dev server on :3000 and Electron pointed at it). **A dev copy does nothing to the outside world on its own**: the offsite backups and stream catalog, the automatic concerts refresh, the bonjour advertisement and the global Cmd+8/9/0 are all off unless `MYMUSIC_DEV_EFFECTS` names them (`backup`, `concerts`, `bonjour`, `shortcuts`, `lan`, comma-separated, or `all`) — `src/devSafety.tsx` and `public/devSafety.js`. Before that, a dev launch uploaded its own library to the real backup bucket, spent JamBase calls, and advertised itself to the phone as "MyMusic". Anything you click (Refresh, an extension) still runs, since that is intentional. A dev copy also listens on 127.0.0.1 only (`lan` to open it to the phone), which is what stops the macOS firewall asking about incoming connections on every launch; the installed app keeps its firewall answer across deploys once `scripts/install-mac.sh` can sign it with a "MyMusic Local Signing" identity (instructions in the script). Stop a dev copy by quitting it; `pkill` skips `will-quit` and used to leave its `dns-sd` advertiser running.
 - `yarn build` / `yarn electron-pack` — production build / package the mac app (electron-builder; zip target only — the DMG target needs Python 2, which modern macOS lacks). Never run these with `sudo`: a sudo'd run leaves `build/`/`dist/` root-owned and every later build fails with EACCES until they're `sudo rm -rf`'d.
 - `yarn deploy-mac` — package **and** install to `/Applications` (`yarn install-mac` does just the install). Use this rather than unzipping `dist/MyMusic-0.1.0-mac.zip` by hand: the zip itself stores correct Unix modes, but GUI extractors and mode-ignoring copies strip the executable bit off `Contents/MacOS/MyMusic`, which makes macOS report "The application MyMusic can't be opened". The scripts copy the already-correct bundle from `dist/mac/` with `ditto`, preserving modes and the 14 framework symlinks. It refuses to run while the app is open (`pgrep -x MyMusic`) rather than replacing the bundle underneath it — `yarn deploy-mac` checks that *before* packaging via `predeploy-mac`, so you aren't told after a two-minute build; override with `MYMUSIC_FORCE_INSTALL=1`. The script also verifies the installed binary is executable, so a mode-losing copy fails loudly instead of at launch. If you ever do extract the zip manually, use `ditto -x -k <zip> <dest>`, not Finder.
 - `yarn test` — run tests with Jest. Tests run **inside Electron** (`jest-electron` runner), not plain Node
@@ -48,9 +48,12 @@ The tests run **inside an Electron renderer** (`jest-electron`), which shapes wh
   the suite waits until someone dismisses it — which looks exactly like an intermittent failure.
   Anything that alerts must check `IS_TEST` from `src/constants.tsx` (the empty-library guard in
   the library reducer does).
-- `DATA_DIR` resolves to a per-process temp dir under test, never the real library, because the
-  library reducer persists on every mutating action. It is shared by every suite in a run, so a
-  test that dispatches a library with **no tracks** walks into the empty-library guard; give a
+- `DATA_DIR` resolves to a temp dir under test, never the real library, because the library reducer
+  persists on every mutating action. It is **one per test file** (constants.tsx makes it per module
+  load, and jest loads modules afresh per file). It used to be one per process, which the runner
+  shares between many suites: a save one suite queued could land while another read the file, and
+  four different suites each "failed to run" once that way, never reproducibly. A test that
+  dispatches a library with **no tracks** still walks into the empty-library guard; give a
   fixture at least one track.
 - **Never hardcode a date a test depends on the distance to.** A concert fixture pinned to
   `2026-11-14` passed for weeks and then failed twice in a day as the real date drifted into its
@@ -79,6 +82,23 @@ Two Electron processes plus an embedded HTTP server, communicating over IPC:
 - Playback queues are class-based: `src/playlist/EmptyPlaylist.tsx` is the base, with `RandomAlbumPlaylist` / `RandomTrackPlaylist` implementations stored directly in Redux state.
 
 ## Gotchas
+
+- **The library's references are checked** (`src/library/integrity.tsx`). Entities point at each
+  other by id from both sides, and nothing but care keeps them in step; when they drifted, an
+  artist saved without its id crashed the album and artist pages on every visit. `findProblems`
+  reports dangling ids, one-sided memberships, duplicate ids in a list and keys that disagree
+  with ids; `repairLibrary` fixes them on **every load** (the Stats page's "Library health" says
+  what it did); `integrity.test.js` replays every kind of library action through the real reducer
+  and checks after each; and in development a middleware checks after any action that changed
+  the library and names the action that broke it. A new kind of reference belongs in its tables.
+- **Each page in MaxWindow's scene stack, and the header, sits in a `SceneBoundary`**, so a page
+  that throws shows its error with Back instead of blanking the whole window. In development CRA's
+  red overlay still appears over it; the installed app has no overlay.
+- **Names are matched with `sameNameKey`** (case, accents and spacing folded, punctuation kept):
+  `getArtistByName`, `getGenreIds` and the drag-and-drop importer. Exact matching put "ScHoolboy Q"
+  beside "Schoolboy Q" and "R&B" beside "R&b". **Genres are created only through `getGenreIds` in
+  `src/redux/genreIds.tsx`**, which dispatches them to the live store; they used to be written
+  into whatever state object a caller held and survived only if it was sent back.
 
 - The toolchain is old: React 16, TypeScript 3.7, Electron 13, react-scripts 2 patched through `@rescripts`. Don't modernize syntax or bump deps incidentally. The `start`/`build` scripts need `NODE_OPTIONS=--openssl-legacy-provider` (webpack 4's md4 hash vs Node 17+), and the BrowserWindows need `contextIsolation: false` + `enableRemoteModule: true` (Electron 12+ changed both defaults; the renderer uses `require` and `electron.remote` freely).
 - All TypeScript files use the `.tsx` extension, including non-component modules (redux, library, extensions).

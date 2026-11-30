@@ -115,6 +115,17 @@ export function noteNaturalFinish(trackId?: string): void {
 }
 
 /**
+ * The track could not be played at all — a format Chromium cannot decode, like Apple Lossless.
+ * Moving past it is not a verdict on the song: the error handler used to advance without saying
+ * so, and 68 lossless tracks quietly collected skips for songs nobody ever heard.
+ */
+let unplayable: string | undefined;
+
+export function noteUnplayable(trackId?: string): void {
+  unplayable = trackId;
+}
+
+/**
  * The whole rule for one track change: skip, or not.
  *
  * Lives here rather than in `App` so it can be tested, and so there is one statement of what
@@ -132,9 +143,11 @@ export interface TrackChange {
 export function recordTrackChange(previous?: Track): TrackChange {
   const finished = naturallyFinished;
   naturallyFinished = undefined;
+  const failed = unplayable;
+  unplayable = undefined;
   const rewound = takeRewind();
   const album = takeAlbumSkip();
-  if (!previous || rewound || finished === previous.id) {
+  if (!previous || rewound || finished === previous.id || failed === previous.id) {
     return {};
   }
   if (album) {

@@ -11,7 +11,7 @@ import {BACKUP_TIME, DATA_DIR} from './constants';
 import {logPlays, readPlaysCached, toggleFavorite} from './eventLog';
 import {setPlaybackState, setTransportHandlers, updateNowPlaying} from './mediaSession';
 import {MUSIC_BACKUP_START_DELAY, runMusicBackup} from './backup/musicBackup';
-import {noteNaturalFinish, recordAlbumSkip, recordTrackChange} from './skips';
+import {noteNaturalFinish, noteUnplayable, recordAlbumSkip, recordTrackChange} from './skips';
 import {notYetApplied, parseSyncedPlays, syncedTrackUpdates} from './syncedPlays';
 
 /** How often at most to push the DJ transcript to the mobile app while a reply streams. */
@@ -27,6 +27,7 @@ import runLyricsExtension from './extensions/lyrics/main';
 import runMusicBrainzExtension from './extensions/musicbrainz/main';
 import MaxWindow from './MaxWindow';
 import MiniWindow from './MiniWindow';
+import {scanPlayability} from './library/playability';
 import {loadSavedPlayback, persistQueue, restorePlaylist} from './playlist/queueStore';
 import RandomAlbumPlaylist from './playlist/RandomAlbumPlaylist';
 import * as React from 'react';
@@ -102,6 +103,9 @@ type AppProps = DispatchProps & StateProps;
 
 /** How long a failed-track notice stays up. Long enough to read, short enough not to nag. */
 const ERROR_NOTICE_MS = 6000;
+/** Unplayable tracks in a row before playback stops rather than skipping on. */
+const MAX_FAILURES_IN_A_ROW = 5;
+const PLAYABILITY_SCAN_DELAY = 20 * 1000;
 
 interface AppState {
   mini: boolean;
@@ -113,6 +117,8 @@ class App extends React.Component<AppProps, AppState> {
   private audio: HTMLAudioElement;
   private djStateTimer?: number;
   private backupTimer?: number;
+  private failuresInARow = 0;
+  private playbackErrorTimer?: number;
   private stopQueuePersistence?: () => void;
 
   /**
@@ -378,6 +384,9 @@ class App extends React.Component<AppProps, AppState> {
       }
       // only from here: before the restore there is nothing worth saving over the file
       this.stopQueuePersistence = persistQueue(reduxStore);
+      // which tracks cannot be played at all, for Stats' Library health; local only, cached by
+      // file, and late enough not to compete with the first paint
+      window.setTimeout(() => scanPlayability(Object.values(library.tracks)), PLAYABILITY_SCAN_DELAY);
     }).catch((err: NodeJS.ErrnoException) => {
       if (err && err.code !== 'ENOENT') {
         // The library exists but could not be read - a locked file, a permissions problem, a
@@ -438,10 +447,25 @@ Nothing has been changed. Restart the app to try again; backups are in ${DATA_DI
     this.audio.addEventListener('error', () => {
       const track = this.props.track;
       const name = track ? track.name : 'this track';
-      this.setState({playbackError: `Could not play ${name} — skipping it.`});
-      window.setTimeout(() => this.setState({playbackError: undefined}), ERROR_NOTICE_MS);
       this.loadedPath = undefined;
+      // not a skip: nobody heard it (see noteUnplayable)
+      noteUnplayable(track && track.id);
+      this.failuresInARow += 1;
+      // A whole run of failures is something gone, not one bad file — a drive unplugged, a moved
+      // folder. Skipping on would race through the queue; stop and say so instead.
+      if (this.failuresInARow >= MAX_FAILURES_IN_A_ROW) {
+        this.showPlaybackError(`Stopped: the last ${this.failuresInARow} tracks could not be played. ` +
+          'Is the music folder or drive available?');
+        if (this.props.playing) {
+          this.props.playPause();
+        }
+        return;
+      }
+      this.showPlaybackError(`Could not play ${name} — skipping it.`);
       this.props.nextTrack();
+    });
+    this.audio.addEventListener('playing', () => {
+      this.failuresInARow = 0;
     });
   }
 
@@ -539,6 +563,13 @@ Nothing has been changed. Restart the app to try again; backups are in ${DATA_DI
         </div>
       </div>
     );
+  }
+
+  private showPlaybackError(message: string): void {
+    this.setState({playbackError: message});
+    window.clearTimeout(this.playbackErrorTimer);
+    // cleared by its own timer only: an older notice's timer used to clear a newer one early
+    this.playbackErrorTimer = window.setTimeout(() => this.setState({playbackError: undefined}), ERROR_NOTICE_MS);
   }
 
   /**
