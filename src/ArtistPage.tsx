@@ -21,6 +21,8 @@ import reduxStore, {RootState} from './redux/store';
 import TrackPicker from './TrackPicker';
 import {getImgSrc} from './utils';
 import WikiLabel from './WikiLabel';
+import {unlinkArtist} from './extensions/musicbrainz/wrongMatch';
+import {confirmWrongMatch} from './wrongMatchDialog';
 
 interface StateProps {
   albums: Album[];
@@ -120,6 +122,7 @@ class ArtistPage extends React.Component<ArtistPageProps, ArtistPageState> {
                 mbid={this.props.artist.mbid}
                 entityType="artist"
                 onRun={() => this.runMusicBrainz()}
+                onWrongMatch={() => this.markWrongMatch()}
               />
               <ArtistConcerts artistId={this.props.artist.id} />
             </div>
@@ -198,6 +201,12 @@ class ArtistPage extends React.Component<ArtistPageProps, ArtistPageState> {
    * artist leaves a picture behind, and clearing the mbid does not remove it — nothing in the
    * app ever deleted an image, because every writer only replaces one with a bigger one.
    */
+  private markWrongMatch(): void {
+    if (confirmWrongMatch('artist')) {
+      this.props.updateArtist(this.props.artist.id, unlinkArtist(reduxStore.getState(), this.props.artist));
+    }
+  }
+
   private removeArt(): void {
     this.props.updateArtist(this.props.artist.id, removeArtistArt(reduxStore.getState(), this.props.artist));
   }

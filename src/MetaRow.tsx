@@ -10,6 +10,8 @@ interface OwnProps {
   runTitle?: string;
   /** Quiet text after the button, for something worth saying about the value. */
   note?: string;
+  /** Anything else that acts on this value, after the Run button. */
+  actions?: React.ReactNode;
   /**
    * When given, a small Run button beside the value.
    *
@@ -42,7 +44,7 @@ export default class MetaRow extends React.Component<OwnProps, State> {
   }
 
   public render(): JSX.Element {
-    const {label, value, link, onRun, runTitle, note} = this.props;
+    const {actions, label, value, link, onRun, runTitle, note} = this.props;
     const {running, message} = this.state;
     return (
       <div className="metaRow">
@@ -63,6 +65,7 @@ export default class MetaRow extends React.Component<OwnProps, State> {
             {running ? '…' : 'Run'}
           </button>
         )}
+        {actions}
         {message && <span className="coverArtNote">{message}</span>}
         {!message && note && <span className="coverArtNote">{note}</span>}
       </div>

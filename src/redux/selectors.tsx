@@ -1,7 +1,7 @@
 import {Album, Artist, Genre, Playlist, Track, TrackWarning} from './actionTypes';
 import {IS_DEV} from '../constants';
-import shortid from 'shortid';
 import {RootState} from './store';
+import {sameNameKey} from '../utils';
 
 export function getAllTracks(store: RootState): Track[] {
   return Object.values(store.library.tracks);
@@ -94,19 +94,6 @@ export function getTracksByIds(store: RootState, ids: string[]): Track[] {
 
 export function getAllTrackIds(store: RootState): string[] {
   return Object.keys(store.library.tracks);
-}
-
-export function getGenreIds(store: RootState, genres: string[]): string[] {
-  return genres.map((genre) => {
-    const genreId = Object.keys(store.library.genres).find(key => store.library.genres[key].name === genre);
-    if (genreId) {
-      return genreId;
-    }
-    const newId = shortid.generate();
-    // TODO: needs to be its own action...
-    store.library.genres[newId.toString()] = {name: genre};
-    return newId.toString();
-  });
 }
 
 export function getArtFilesByArtist(store: RootState, artist: Artist): string[] {
@@ -352,8 +339,10 @@ export function getWarningsFromAlbum(store: RootState, album?: Album): TrackWarn
   return tracks.map((track) => track.warning || {});
 }
 
+/** By `sameNameKey`, so a hint's "Schoolboy Q" finds the library's "ScHoolboy Q". */
 export function getArtistByName(store: RootState, name: string): Artist | undefined {
-  return Object.values(store.library.artists).find((artist) => artist.name === name);
+  const key = sameNameKey(name);
+  return Object.values(store.library.artists).find((artist) => sameNameKey(artist.name) === key);
 }
 
 export function getQueueVersion(store: RootState): number {

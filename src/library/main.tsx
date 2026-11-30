@@ -2,6 +2,7 @@ import {Album, Artist, Genre, LibraryState, Track} from '../redux/actionTypes';
 import {DATA_DIR} from '../constants';
 import {ExtensionError, migrateLegacyErrors, withError, withSourceErrors} from '../extensions/errors';
 import fs from 'fs';
+import {noteLoadRepair, repairLibrary} from './integrity';
 
 /**
  * Genre names that are plainly not genres.
@@ -64,7 +65,7 @@ export function loadLibrary(libraryFile: string): Promise<LibraryState> {
       }
       try {
         const libraryData = JSON.parse(data.toString()) as LibraryState;
-        return resolve({
+        const loaded: LibraryState = {
           albums: Object.entries(libraryData.albums).reduce((map: Record<string, Album>, [key, albumData]) => {
             const id = savedId(key, albumData);
             map[id] = {
@@ -87,6 +88,7 @@ export function loadLibrary(libraryFile: string): Promise<LibraryState> {
             year: albumData.year,
             wikiPage: albumData.wikiPage,
             mbid: albumData.mbid,
+            rejectedMbids: albumData.rejectedMbids,
             genreIds: albumData.genreIds,
             playCount: albumData.playCount,
             skipCount: albumData.skipCount,
@@ -110,6 +112,7 @@ export function loadLibrary(libraryFile: string): Promise<LibraryState> {
             metaSources: artistData.metaSources,
             wikiPage: artistData.wikiPage,
             mbid: artistData.mbid,
+            rejectedMbids: artistData.rejectedMbids,
             genreIds: artistData.genreIds,
             trackIds: artistData.trackIds,
           };
@@ -146,7 +149,16 @@ export function loadLibrary(libraryFile: string): Promise<LibraryState> {
           genres: dropJunkGenres(libraryData),
           playlists: libraryData.playlists,
           newTracks: libraryData.newTracks,
-        });
+        };
+        // every load is checked: broken references are what turned one bad artist into pages
+        // that crashed on every visit (see integrity.tsx)
+        const repair = repairLibrary(loaded);
+        noteLoadRepair(repair.fixed);
+        if (Object.keys(repair.fixed).length) {
+          // tslint:disable-next-line no-console
+          console.warn('Library repaired on load:', repair.fixed);
+        }
+        return resolve(repair.library);
       } catch (err) {
         reject(err);
       }

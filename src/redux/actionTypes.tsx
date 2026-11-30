@@ -132,6 +132,11 @@ export interface Artist {
   metaSources?: MetaSources;
   wikiPage?: string;
   mbid?: string;
+  /**
+   * MusicBrainz ids marked as a **wrong match** from the page. The search skips them, so the next
+   * run does not re-link the same wrong entity and fetch its picture and genres all over again.
+   */
+  rejectedMbids?: string[];
   genreIds: string[];
   trackIds: string[];
 }
@@ -187,6 +192,11 @@ export interface Album {
   year: number;
   wikiPage?: string;
   mbid?: string;
+  /**
+   * MusicBrainz ids marked as a **wrong match** from the page. The search skips them, so the next
+   * run does not re-link the same wrong entity and fetch its picture and genres all over again.
+   */
+  rejectedMbids?: string[];
   genreIds: string[];
   playCount: number;
   skipCount: number;

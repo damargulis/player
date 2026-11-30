@@ -16,6 +16,7 @@ import fs from 'fs';
 import {applyGenres} from '../genreSources';
 import shortid from 'shortid';
 import {RootState} from '../../redux/store';
+import {withoutRejected} from './wrongMatch';
 
 function downloadArtistImage(artist: Artist, lookup: ArtistLookup): Promise<void> {
   return getArtistImageUrl(lookup).then((url) => {
@@ -69,7 +70,8 @@ function recordNoMatch(artist: Artist): void {
 export default function runArtistModifier(store: RootState, artist: Artist): Promise<ArtistInfo> {
   if (!artist.mbid) {
     return searchArtists(artist.name).then((results) => {
-      const match = pickBestArtist(results, artist.name);
+      // never the artists marked as a wrong match for this one
+      const match = pickBestArtist(withoutRejected(results, artist.rejectedMbids), artist.name);
       if (match) {
         artist.mbid = match.id;
         removeError(artist, ExtensionError.NO_MATCH);

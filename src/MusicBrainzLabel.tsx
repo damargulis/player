@@ -13,6 +13,11 @@ interface OwnProps {
    * was entirely silent and the button never looked busy.
    */
   onRun?(): void | PromiseLike<void>;
+  /**
+   * When given and there is a match, a "Wrong match" button: unlinks it, remembers it so no later
+   * run re-links it, and takes back what it brought (picture, genres). The page confirms first.
+   */
+  onWrongMatch?(): void;
 }
 
 export default class MusicBrainzLabel extends React.Component<OwnProps> {
@@ -25,6 +30,15 @@ export default class MusicBrainzLabel extends React.Component<OwnProps> {
         onRun={this.props.onRun}
         runTitle="Run the MusicBrainz extension for this item"
         value={url}
+        actions={this.props.mbid && this.props.onWrongMatch && (
+          <button
+            className="runExtension"
+            onClick={this.props.onWrongMatch}
+            title="This is the wrong artist or album: unlink it, keep it from being matched again, and remove its picture and genres"
+          >
+            Wrong match
+          </button>
+        )}
       />
     );
   }

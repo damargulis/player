@@ -187,8 +187,13 @@ second time over them — and on an artist already in the library would sweep th
 
 **Art deletion.** `artFile.tsx` is the only thing that writes art and `src/artRemoval.tsx` is the only
 thing that deletes it (the zoom's Remove). Removing clears the reference and `coverArt`, sets the
-error, and unlinks the file only when no other entity points at it. Removing a picture does not stop
-the next MusicBrainz run re-matching the same wrong artist; there is no "this match is wrong" marker.
+error, and unlinks the file only when no other entity points at it. Removing a picture alone does not stop
+the next MusicBrainz run re-matching the same wrong entity and fetching its picture again, so the
+MusicBrainz row on the album and artist pages has **Wrong match** (`musicbrainz/wrongMatch.tsx`):
+it unlinks the id, records it in `rejectedMbids` (which both searches filter out through
+`withoutRejected`), removes the picture, takes back the MusicBrainz genres and year provenance,
+and for an album clears the cover-art marker and the recording ids the wrong release put on its
+tracks. A later run may still find a different, right match; one with no right match gets none.
 `longerSide` lives in `imageSize.tsx` beside the reader it uses.
 
 The art zoom's "largest the Archive has" note shows only when `coverArt.maxPx < coverArt.target`.

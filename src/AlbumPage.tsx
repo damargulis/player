@@ -28,6 +28,8 @@ import TrackPicker from './TrackPicker';
 import {planWarningAcceptance} from './trackWarnings';
 import {getImgSrc, toTime} from './utils';
 import WikiLabel from './WikiLabel';
+import {unlinkAlbum} from './extensions/musicbrainz/wrongMatch';
+import {confirmWrongMatch} from './wrongMatchDialog';
 
 // see: http://reactcommunity.org/react-modal/accessibility/#app-element
 Modal.setAppElement('#root');
@@ -140,6 +142,7 @@ class AlbumPage extends React.Component<AlbumPageProps, AlbumPageState> {
             <div>{this.props.album.genreIds.map((genreId) => this.props.getGenreById(genreId).name).join(', ' )}</div>
             <WikiLabel wikiPage={this.props.album.wikiPage} onRun={() => this.runWiki()} />
             <MusicBrainzLabel
+              onWrongMatch={() => this.markWrongMatch()}
               mbid={this.props.album.mbid}
               entityType="release-group"
               onRun={() => this.runMusicBrainz()}
@@ -354,6 +357,13 @@ class AlbumPage extends React.Component<AlbumPageProps, AlbumPageState> {
   private playAlbum(): void {
     const playlist = new RandomAlbumPlaylist([this.props.album]);
     this.props.setPlaylist(playlist, /* play= */ true);
+  }
+
+  private markWrongMatch(): void {
+    if (confirmWrongMatch('album')) {
+      const {album, tracks} = unlinkAlbum(reduxStore.getState(), this.props.album);
+      this.props.updateLibrary({albums: {[this.props.album.id]: album}, tracks});
+    }
   }
 
   private deleteAlbum(): void {

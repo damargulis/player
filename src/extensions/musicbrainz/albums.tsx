@@ -23,15 +23,17 @@ import {addError, ExtensionError, MetaSource, recordYear, removeError, setError}
 import fs from 'fs';
 import {applyGenres} from '../genreSources';
 import {pairTracks} from '../pairTracks';
-import {getArtistsByIds, getGenreIds, getTracksByIds} from '../../redux/selectors';
+import {getArtistsByIds, getTracksByIds} from '../../redux/selectors';
 import shortid from 'shortid';
 import {RootState} from '../../redux/store';
 import {applyRecording} from './tracks';
+import {withoutRejected} from './wrongMatch';
 
 function searchForReleaseGroup(store: RootState, album: Album): Promise<string | undefined> {
   const artistNames = getArtistsByIds(store, album.artistIds).map((artist) => artist.name);
   return searchReleaseGroups(album.name, artistNames[0]).then((results) => {
-    const match = pickBestReleaseGroup(results, album.name, artistNames);
+    // never the release groups marked as a wrong match for this album
+    const match = pickBestReleaseGroup(withoutRejected(results, album.rejectedMbids), album.name, artistNames);
     return match && match.id;
   });
 }

@@ -1,5 +1,5 @@
 import {MetaSource, MetaSources, recordGenres} from './errors';
-import {getGenreIds} from '../redux/selectors';
+import {getGenreIds} from '../redux/genreIds';
 import {RootState} from '../redux/store';
 
 /** Albums and artists both carry genres, and both are updated by the same rule. */

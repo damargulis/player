@@ -24,7 +24,7 @@ import {atomicSave} from '../../library/atomicSave';
 import {DATA_DIR, IS_TEST} from '../../constants';
 import fs from 'fs';
 import shortid from 'shortid';
-import {formatGenre, inverse} from '../../utils';
+import {formatGenre, inverse, sameNameKey} from '../../utils';
 
 const initialState: LibraryState = {
   albums: {},
@@ -395,6 +395,9 @@ function newTracks(state: string[], action: LibraryActionTypes): string[] {
         return state;
       }
       return [...update];
+    case DELETE_TRACK:
+      // a deleted track stayed listed here, so New Tracks kept an id for nothing
+      return state.filter((id) => id !== action.payload.track.id);
     default:
       return state;
   }
@@ -527,10 +530,12 @@ function getOrCreateArtist(metadata: Metadata, existingArtists: Record<string, A
   if (!metadata.artist) {
     return;
   }
-  const artistMap = inverse(existingArtists);
-  const artistIds = metadata.artist.map((artist) => artistMap[artist]).filter(Boolean);
-  if (artistIds.length > 0) {
-    return existingArtists[artistIds[0]];
+  // by sameNameKey, like every other artist lookup, so "Schoolboy Q" in a file's tags reuses
+  // the library's "ScHoolboy Q" rather than starting a second artist
+  const wanted = metadata.artist.map((name) => sameNameKey(name));
+  const existing = Object.values(existingArtists).find((artist) => wanted.includes(sameNameKey(artist.name)));
+  if (existing) {
+    return existing;
   }
   return {
     id: shortid.generate(),

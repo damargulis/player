@@ -21,6 +21,17 @@ export function foldForSearch(text: string): string {
 }
 
 /**
+ * The key two names are treated as **the same entity** on: case, accents and runs of whitespace
+ * folded, punctuation kept. Kept, unlike `nameKey`, because this decides whether to reuse an
+ * artist or genre rather than whether two spellings are probably one release — stripping it
+ * would make "B.o.B" the artist "Bob". Case-sensitive matching is how the library came to hold
+ * both "ScHoolboy Q" and "Schoolboy Q", and "R&B" beside "R&b".
+ */
+export function sameNameKey(name: string): string {
+  return foldForSearch(name).replace(/\s+/g, ' ').trim();
+}
+
+/**
  * The key two artist or album names are compared on: case and accents folded, punctuation gone.
  *
  * Folded *before* the strip, or `[^a-z0-9]` eats the accented letter itself and "Sigur Rós" keys
