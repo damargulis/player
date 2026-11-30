@@ -740,7 +740,11 @@ expressApp.get("/ping", (req, res) => {
   res.json({app: "MyMusic", protocol: PROTOCOL_VERSION});
 });
 
-http.listen(expressPort);
+// A dev copy listens on this machine only, unless asked: listening on every interface is what
+// makes the macOS firewall ask "accept incoming network connections?" on every launch of the
+// unsigned dev Electron.app, and a dev copy only needs the network to test with the phone
+// (MYMUSIC_DEV_EFFECTS=lan). The installed app must be reachable from the phone.
+http.listen(expressPort, externalEffectsAllowed("lan", isDev) ? undefined : "127.0.0.1");
 
 // discovery
 

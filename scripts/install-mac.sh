@@ -53,4 +53,19 @@ if [ ! -x "$BIN" ]; then
   exit 1
 fi
 
+# Sign with a stable identity of your own when there is one. The app is otherwise unsigned, and
+# the macOS firewall ties its "allow incoming connections" answer to an unsigned binary's exact
+# bytes, so every deploy asked again. Signed with the same certificate each time, the answer
+# sticks. Create it once in Keychain Access → Certificate Assistant → Create a Certificate…:
+# name "MyMusic Local Signing", Identity Type "Self Signed Root", Certificate Type "Code Signing".
+IDENTITY="${MYMUSIC_SIGN_IDENTITY:-MyMusic Local Signing}"
+if security find-identity -p codesigning 2>/dev/null | grep -q "\"$IDENTITY\""; then
+  codesign --force --deep --sign "$IDENTITY" "$DEST"
+  codesign --verify --deep "$DEST"
+  echo "Signed with \"$IDENTITY\""
+else
+  echo "note: not signed — no \"$IDENTITY\" code-signing identity in the keychain, so the firewall" >&2
+  echo "      will ask about incoming connections again. See scripts/install-mac.sh to set one up." >&2
+fi
+
 echo "Installed $DEST"
