@@ -16,6 +16,8 @@ import {notYetApplied, parseSyncedPlays, syncedTrackUpdates} from './syncedPlays
 
 /** How often at most to push the DJ transcript to the mobile app while a reply streams. */
 const DJ_STATE_THROTTLE = 200;
+import {startConcertRefresher} from './concerts/background';
+import {backfillDurations, needsDuration} from './library/durations';
 import {ipcRenderer} from 'electron';
 import EmptyPlaylist from './playlist/EmptyPlaylist';
 import {createLibrary} from './library/itunes';
@@ -120,6 +122,7 @@ class App extends React.Component<AppProps, AppState> {
   private failuresInARow = 0;
   private playbackErrorTimer?: number;
   private stopQueuePersistence?: () => void;
+  private stopConcertRefresher?: () => void;
 
   /**
    * The file currently loaded into the audio element.
@@ -386,7 +389,17 @@ class App extends React.Component<AppProps, AppState> {
       this.stopQueuePersistence = persistQueue(reduxStore);
       // which tracks cannot be played at all, for Stats' Library health; local only, cached by
       // file, and late enough not to compete with the first paint
-      window.setTimeout(() => scanPlayability(Object.values(library.tracks)), PLAYABILITY_SCAN_DELAY);
+      window.setTimeout(() => {
+        scanPlayability(Object.values(library.tracks));
+        // and lengths the import never read, filled from the decoder in one update
+        backfillDurations(Object.values(reduxStore.getState().library.tracks)).then((tracks) => {
+          if (Object.keys(tracks).length) {
+            this.props.updateLibrary({tracks});
+          }
+        });
+      }, PLAYABILITY_SCAN_DELAY);
+      // concerts once a day whether or not the tab is opened; new shows reach the sidebar count
+      this.stopConcertRefresher = startConcertRefresher(() => reduxStore.getState().library);
     }).catch((err: NodeJS.ErrnoException) => {
       if (err && err.code !== 'ENOENT') {
         // The library exists but could not be read - a locked file, a permissions problem, a
@@ -467,6 +480,13 @@ Nothing has been changed. Restart the app to try again; backups are in ${DATA_DI
     this.audio.addEventListener('playing', () => {
       this.failuresInARow = 0;
     });
+    // a track whose length was never read takes the player's, the first time it is loaded
+    this.audio.addEventListener('loadedmetadata', () => {
+      const track = this.props.track;
+      if (track && needsDuration(track) && isFinite(this.audio.duration) && this.audio.duration > 0) {
+        this.props.updateTrack(track.id, {duration: Math.round(this.audio.duration * 1000)});
+      }
+    });
   }
 
   sendControllerUpdate(): void {
@@ -502,6 +522,9 @@ Nothing has been changed. Restart the app to try again; backups are in ${DATA_DI
     clearInterval(this.backupTimer);
     if (this.stopQueuePersistence) {
       this.stopQueuePersistence();
+    }
+    if (this.stopConcertRefresher) {
+      this.stopConcertRefresher();
     }
   }
 

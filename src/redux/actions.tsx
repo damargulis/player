@@ -31,6 +31,7 @@ import {
   UPDATE_TRACK,
   UPLOAD_FILES,
 } from './actionTypes';
+import {probeDuration} from '../library/durations';
 import EmptyPlaylist from '../playlist/EmptyPlaylist';
 import fs from 'fs';
 import mm from 'musicmetadata';
@@ -196,7 +197,13 @@ export function uploadFiles(files: File[]): (dispatch: (data: object) => void) =
     const metas = mp3Files.map((file) => {
       return getMetadata(file);
     });
-    Promise.all(metas).then((metadatas) => {
+    Promise.all(metas).then((metadatas) => Promise.all(metadatas.map((metadata, index) => {
+      // musicmetadata sometimes gives no length here (see library/durations.tsx); ask the decoder
+      if (metadata.duration > 0) {
+        return metadata;
+      }
+      return probeDuration(mp3Files[index].path).then((ms) => ({...metadata, duration: ms ? ms / 1000 : 0}));
+    }))).then((metadatas) => {
       dispatch({type: UPLOAD_FILES, payload: {files: mp3Files, metadatas}});
     });
   };

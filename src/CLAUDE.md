@@ -186,3 +186,13 @@ queue: when it runs low the DJ is asked to refill it as usual, with a fresh conv
 the conversation itself is not saved. The phone does the same for its own player
 (`MusicNative/CLAUDE.md`).
 
+## Track lengths
+
+Drag-and-drop imports read a track's length with `musicmetadata`, and in the app's build — the
+library's *browser* version, which webpack resolves — it sometimes gives none for an MP3; 45 tracks
+on four albums were stored as 0 or null (NaN, saved as JSON), while the same files read fine from
+Node. The dependable source is Chromium's decoder, which is what plays the file
+(`library/durations.tsx`): the import asks it when the metadata has no length, the player saves
+the length it reports the first time a track without one loads, and after launch any still missing
+are filled in one update (`backfillDurations`, under a second for those 45, within 8ms of `afinfo`).
+
