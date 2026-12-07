@@ -30,6 +30,12 @@ export function apiKeyHelp(): string {
 
 export class ConcertApiError extends Error {
   public status: number;
+  /**
+   * Calls a failed sweep had already made, the failing one included. They count against the
+   * month whether or not the sweep finished; dropping them let a run of failures spend the
+   * budget unseen.
+   */
+  public calls: number = 0;
   constructor(status: number, message: string) {
     super(message);
     this.status = status;
@@ -278,8 +284,15 @@ export async function sweep(
   let page = 1;
   let totalPages = 1;
   while (page <= totalPages && page <= MAX_PAGES) {
-    const body = await getPage(`${base}&page=${page}`, key);
     calls++;
+    let body;
+    try {
+      body = await getPage(`${base}&page=${page}`, key);
+    } catch (err) {
+      const failure = err instanceof ConcertApiError ? err : new ConcertApiError(0, String(err));
+      failure.calls = calls;
+      throw failure;
+    }
     const pagination = body.pagination || {};
     totalPages = pagination.totalPages || 1;
     totalItems = pagination.totalItems || 0;

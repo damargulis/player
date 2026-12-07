@@ -34,6 +34,8 @@ export interface ConcertCache {
   usage: {month: string; calls: number};
   /** Set when the last refresh failed, so the UI can say why. */
   error?: string;
+  /** When a refresh last went out, whether or not it worked: the background retry waits on it. */
+  lastAttemptAt?: number;
   /** Shows that have appeared since the listener last opened the tab. */
   unseen: string[];
 }

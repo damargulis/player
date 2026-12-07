@@ -1,4 +1,5 @@
 import {loadCache} from './store';
+import {ConcertCache} from './types';
 
 /**
  * How many newly announced shows are waiting, shared between the sidebar badge and the
@@ -22,6 +23,26 @@ export function setUnseenCount(next: number): void {
   }
   count = next;
   listeners.slice().forEach((listener) => listener());
+}
+
+/**
+ * A background refresh finished. The tab subscribes so an open (or hidden-but-mounted) tab shows
+ * the new data instead of the cache it loaded when it was opened.
+ */
+const refreshListeners: Array<(cache: ConcertCache) => void> = [];
+
+export function notifyRefreshed(cache: ConcertCache): void {
+  refreshListeners.slice().forEach((listener) => listener(cache));
+}
+
+export function subscribeRefreshed(listener: (cache: ConcertCache) => void): () => void {
+  refreshListeners.push(listener);
+  return () => {
+    const i = refreshListeners.indexOf(listener);
+    if (i >= 0) {
+      refreshListeners.splice(i, 1);
+    }
+  };
 }
 
 export function subscribeUnseen(listener: () => void): () => void {

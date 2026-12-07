@@ -1,5 +1,5 @@
-import {Artist} from '../redux/actionTypes';
-import {FetchedEvent, FetchedPerformer, sweep} from './api';
+import {Artist, LibraryState} from '../redux/actionTypes';
+import {ConcertApiError, FetchedEvent, FetchedPerformer, sweep} from './api';
 import {DATA_DIR} from '../constants';
 import {externalEffectsAllowed} from '../devSafety';
 import fs from 'fs';
@@ -165,6 +165,16 @@ export interface MatchableArtist {
   genres: string[];
 }
 
+/** The library's artists as the matcher wants them; the tab and the background refresher share it. */
+export function matchableArtists(library: Pick<LibraryState, 'artists' | 'genres'>): MatchableArtist[] {
+  return Object.values(library.artists).map((artist) => ({
+    genres: (artist.genreIds || []).map((id) => library.genres[id] && library.genres[id].name)
+      .filter(Boolean) as string[],
+    id: artist.id,
+    name: artist.name,
+  }));
+}
+
 /**
  * Folded names at or under this length are short enough to collide with an unrelated act — a
  * JamBase "Bob" or "44" at a bar is rarely the artist in the library — so they also need a genre
@@ -300,8 +310,8 @@ export function markSeen(): ConcertCache {
   return next;
 }
 
-export function isStale(cache: ConcertCache): boolean {
-  return !cache.fetchedAt || Date.now() - cache.fetchedAt > REFRESH_INTERVAL_MS;
+export function isStale(cache: ConcertCache, now: number = Date.now()): boolean {
+  return !cache.fetchedAt || now - cache.fetchedAt > REFRESH_INTERVAL_MS;
 }
 
 export function budgetRemaining(cache: ConcertCache): number {
@@ -320,9 +330,30 @@ export interface RefreshOptions {
  * Re-sweeps and re-matches, writing the result to disk. Returns the cache unchanged when it is
  * still fresh or the monthly budget is spent, so callers can always just ask.
  */
-export async function refreshConcerts(
+/** The refresh under way, if any; see refreshConcerts. */
+let inFlight: Promise<ConcertCache> | undefined;
+
+/**
+ * One refresh at a time. The tab and the background refresher can both ask, and two sweeps at
+ * once spent the calls twice and saved only one sweep's count — so a second caller joins the
+ * sweep already running instead of starting its own.
+ */
+export function refreshConcerts(artists: MatchableArtist[], options: RefreshOptions = {}): Promise<ConcertCache> {
+  if (!inFlight) {
+    inFlight = runRefresh(artists, options).then((cache) => {
+      inFlight = undefined;
+      return cache;
+    }, (err) => {
+      inFlight = undefined;
+      throw err;
+    });
+  }
+  return inFlight;
+}
+
+async function runRefresh(
   artists: MatchableArtist[],
-  options: RefreshOptions = {},
+  options: RefreshOptions,
 ): Promise<ConcertCache> {
   const cache = loadCache();
   const location = options.location || cache.location;
@@ -350,6 +381,7 @@ export async function refreshConcerts(
       concerts,
       error: undefined,
       fetchedAt: Date.now(),
+      lastAttemptAt: Date.now(),
       location,
       unseen: findUnseen(cache, concerts),
       usage: {calls: cache.usage.calls + result.calls, month: currentMonth()},
@@ -357,9 +389,16 @@ export async function refreshConcerts(
     saveCache(next);
     return next;
   } catch (err) {
+    // the calls it made still count, and the attempt time holds the background retry off
+    const spent = err instanceof ConcertApiError ? err.calls : 0;
+    const usage = cache.usage.month === currentMonth()
+      ? {calls: cache.usage.calls + spent, month: cache.usage.month}
+      : {calls: spent, month: currentMonth()};
     const next = Object.assign({}, cache, {
       error: err instanceof Error ? err.message : String(err),
+      lastAttemptAt: Date.now(),
       location,
+      usage,
     });
     saveCache(next);
     return next;

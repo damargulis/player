@@ -1,5 +1,5 @@
 import {Artist, LibraryState, Track} from './redux/actionTypes';
-import {setUnseenCount} from './concerts/alerts';
+import {setUnseenCount, subscribeRefreshed} from './concerts/alerts';
 import {apiKeyHelp, CityResult, getApiKey, locateByDevice, locateByIp, searchCities} from './concerts/api';
 import ConcertsMap from './concerts/ConcertsMap';
 import './ConcertsPage.css';
@@ -15,6 +15,7 @@ import {
   loadCache,
   markSeen,
   MatchableArtist,
+  matchableArtists,
   matchesFilter,
   refreshConcerts,
 } from './concerts/store';
@@ -88,6 +89,7 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 class ConcertsPage extends React.Component<ConcertsPageProps, ConcertsPageState> {
   private mounted = false;
+  private stopWatchingRefreshes?: () => void;
 
   constructor(props: ConcertsPageProps) {
     super(props);
@@ -118,10 +120,21 @@ class ConcertsPage extends React.Component<ConcertsPageProps, ConcertsPageState>
     if (getApiKey() && isStale(cache)) {
       this.refresh(false);
     }
+    // the background refresher may land while the tab is open, or hidden in the scene stack:
+    // take its data and mark what is new, leaving the sidebar count for the next visit
+    this.stopWatchingRefreshes = subscribeRefreshed((next) => {
+      this.setState({
+        cache: next,
+        highlighted: this.state.highlighted.concat(next.unseen.filter((id) => this.state.highlighted.indexOf(id) < 0)),
+      });
+    });
   }
 
   public componentWillUnmount(): void {
     this.mounted = false;
+    if (this.stopWatchingRefreshes) {
+      this.stopWatchingRefreshes();
+    }
   }
 
   public render(): JSX.Element {
@@ -722,12 +735,7 @@ const rollupOf = memoize((library: LibraryState, store: RootState): ArtistRollup
   return {
     artists,
     favoriteArtistIds: Object.keys(favorite),
-    matchable: artists.map((artist) => ({
-      genres: (artist.genreIds || []).map((id) => library.genres[id] && library.genres[id].name)
-        .filter(Boolean) as string[],
-      id: artist.id,
-      name: artist.name,
-    })),
+    matchable: matchableArtists(library),
     playsByArtist,
     recentArtistIds: Object.keys(recent),
   };

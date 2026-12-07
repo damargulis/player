@@ -38,3 +38,23 @@ and calendar. Things that already went wrong once:
   `refreshConcerts`): opening the tab in one spent ~21 calls of the shared key's month, counted in
   the dev cache's budget and invisible to the installed app's. Refresh and choosing a city still
   work there, and `MYMUSIC_DEV_EFFECTS=concerts` restores the automatic refresh.
+
+## Refreshing in the background
+
+The tab used to be the only thing that refreshed, so the sidebar's newly-announced count, the 🎟️
+beside a playing artist and the DJ's upcoming shows all stood still between visits; "once a day"
+was only a ceiling. `background.tsx` (started by `App` once the library loads) checks two minutes
+after launch and then hourly, and sweeps when the cache is a day old (`backgroundRefreshDue`) —
+once a day however long the app runs or the laptop sleeps, ~730 calls a month. New shows go to the
+sidebar count through `alerts.tsx`; an open or hidden-but-mounted tab takes the new data through
+`subscribeRefreshed`. Three things keep it cheap:
+
+- **One refresh at a time.** `refreshConcerts` hands a second caller the sweep already running;
+  the tab and the background asking at once used to spend the calls twice and save one count.
+- **A failed sweep still counts.** `sweep` puts the calls it made on the `ConcertApiError`, and
+  the failure path adds them to `usage`; they were dropped, so failures spent budget unseen.
+- **After a failure the background waits 6 hours** (`lastAttemptAt`), since a failed sweep
+  leaves `fetchedAt` alone and an hourly check would otherwise retry a broken API all day.
+
+Development copies never run it (`externalEffectsAllowed('concerts')`).
+
