@@ -24,7 +24,7 @@ import {atomicSave} from '../../library/atomicSave';
 import {DATA_DIR, IS_TEST} from '../../constants';
 import fs from 'fs';
 import shortid from 'shortid';
-import {formatGenre, inverse, sameNameKey} from '../../utils';
+import {formatGenre, sameNameKey} from '../../utils';
 
 const initialState: LibraryState = {
   albums: {},
@@ -494,10 +494,12 @@ function albums(state: Record<string, Album>, action: LibraryActionTypes): Recor
 
 function getOrCreateGenres(metadata: Metadata, state: LibraryState): string[] {
   // TODO: only gets...also create or no?
-  const genreNames = metadata.genre.map((genre) => formatGenre(genre));
-  const inverseGenres = inverse(state.genres);
-  const genreIds = genreNames.map((name) => inverseGenres[name]).filter(Boolean);
-  return genreIds;
+  // by sameNameKey, like every other genre lookup, so a file's "r&b" finds the library's "R&B"
+  const byKey: Record<string, string> = {};
+  Object.keys(state.genres).forEach((id) => {
+    byKey[sameNameKey(state.genres[id].name)] = byKey[sameNameKey(state.genres[id].name)] || id;
+  });
+  return metadata.genre.map((genre) => byKey[sameNameKey(formatGenre(genre))]).filter(Boolean);
 }
 
 function getOrCreateAlbums(

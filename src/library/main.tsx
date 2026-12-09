@@ -2,6 +2,7 @@ import {Album, Artist, Genre, LibraryState, Track} from '../redux/actionTypes';
 import {DATA_DIR} from '../constants';
 import {ExtensionError, migrateLegacyErrors, withError, withSourceErrors} from '../extensions/errors';
 import fs from 'fs';
+import {mergeDuplicateGenres} from './genreMerge';
 import {noteLoadRepair, repairLibrary} from './integrity';
 
 /**
@@ -152,11 +153,14 @@ export function loadLibrary(libraryFile: string): Promise<LibraryState> {
         };
         // every load is checked: broken references are what turned one bad artist into pages
         // that crashed on every visit (see integrity.tsx)
-        const repair = repairLibrary(loaded);
-        noteLoadRepair(repair.fixed);
-        if (Object.keys(repair.fixed).length) {
+        // genres that differ only by case ("R&B"/"R&b") become one before anything else reads them
+        const genres = mergeDuplicateGenres(loaded);
+        const repair = repairLibrary(genres.library);
+        const fixed = genres.merged ? {...repair.fixed, 'duplicate genres merged': genres.merged} : repair.fixed;
+        noteLoadRepair(fixed);
+        if (Object.keys(fixed).length) {
           // tslint:disable-next-line no-console
-          console.warn('Library repaired on load:', repair.fixed);
+          console.warn('Library repaired on load:', fixed);
         }
         return resolve(repair.library);
       } catch (err) {

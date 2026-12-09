@@ -98,7 +98,10 @@ Two Electron processes plus an embedded HTTP server, communicating over IPC:
   `getArtistByName`, `getGenreIds` and the drag-and-drop importer. Exact matching put "ScHoolboy Q"
   beside "Schoolboy Q" and "R&B" beside "R&b". **Genres are created only through `getGenreIds` in
   `src/redux/genreIds.tsx`**, which dispatches them to the live store; they used to be written
-  into whatever state object a caller held and survived only if it was sent back.
+  into whatever state object a caller held and survived only if it was sent back. Genres made before that
+  are merged on every load (`library/genreMerge.tsx`): same `sameNameKey`, the spelling with the
+  most capitals wins ("R&B" over `formatGenre`'s "R&b" — MusicBrainz sends genres lowercase), and
+  every reference moves to it. The drag-and-drop importer's genre lookup folds the same way.
 
 - The toolchain is old: React 16, TypeScript 3.7, Electron 13, react-scripts 2 patched through `@rescripts`. Don't modernize syntax or bump deps incidentally. The `start`/`build` scripts need `NODE_OPTIONS=--openssl-legacy-provider` (webpack 4's md4 hash vs Node 17+), and the BrowserWindows need `contextIsolation: false` + `enableRemoteModule: true` (Electron 12+ changed both defaults; the renderer uses `require` and `electron.remote` freely).
 - All TypeScript files use the `.tsx` extension, including non-component modules (redux, library, extensions).
