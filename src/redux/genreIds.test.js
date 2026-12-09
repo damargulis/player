@@ -23,9 +23,14 @@ describe("matching names", () => {
 });
 
 describe("getGenreIds", () => {
-  it("reuses a genre whatever the capitalisation", () => {
+  it("reuses a genre whatever the capitalisation, and lists it once", () => {
     const state = {library: {genres: {g1: {name: "R&B"}}}};
-    expect(getGenreIds(state, ["R&b", "r&b"])).toEqual(["g1", "g1"]);
+    expect(getGenreIds(state, ["R&b", "r&b"])).toEqual(["g1"]);
+  });
+
+  it("treats a hyphen as a space, so Folk-pop is Folk Pop", () => {
+    const state = {library: {genres: {fp: {name: "Folk Pop"}, rock: {name: "Rock"}}}};
+    expect(getGenreIds(state, ["Folk-pop", "folk pop", "Folk–Pop", "Rock"])).toEqual(["fp", "rock"]);
   });
 
   it("creates a new genre in the live store, not only in the caller's copy", () => {

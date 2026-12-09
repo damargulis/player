@@ -1,5 +1,5 @@
 import {Genre, LibraryState} from '../redux/actionTypes';
-import {sameNameKey} from '../utils';
+import {genreKey} from '../utils';
 
 /** The better of two spellings: more capitals, since the mangled copy is `formatGenre`'s "R&b". */
 function capitals(name: string): number {
@@ -7,7 +7,7 @@ function capitals(name: string): number {
 }
 
 /**
- * Folds genres that differ only by case, accents or spacing into one.
+ * Folds genres that differ only by case, accents, spacing or hyphens (`genreKey`) into one.
  *
  * MusicBrainz names genres in lowercase ("r&b", "idm"), `formatGenre` capitalises each word, and
  * the old exact lookup then saw "R&b" as new beside the library's "R&B" — five such pairs, split
@@ -27,7 +27,7 @@ export function mergeDuplicateGenres(library: LibraryState): {library: LibrarySt
   });
   const groups: Record<string, string[]> = {};
   Object.keys(library.genres).forEach((id) => {
-    const key = sameNameKey(library.genres[id].name);
+    const key = genreKey(library.genres[id].name);
     groups[key] = (groups[key] || []).concat([id]);
   });
   const replace: Record<string, string> = {};

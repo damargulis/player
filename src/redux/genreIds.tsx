@@ -1,7 +1,7 @@
 import {Genre, UPDATE_LIBRARY} from './actionTypes';
 import shortid from 'shortid';
 import reduxStore, {RootState} from './store';
-import {sameNameKey} from '../utils';
+import {genreKey} from '../utils';
 
 /**
  * Ids for genre names, creating the ones the library lacks.
@@ -19,7 +19,7 @@ export function getGenreIds(store: RootState, names: string[]): string[] {
   const byKey = new Map<string, string>();
   [store.library.genres, live].forEach((genres) => {
     Object.keys(genres).forEach((id) => {
-      const key = sameNameKey(genres[id].name);
+      const key = genreKey(genres[id].name);
       if (!byKey.has(key)) {
         byKey.set(key, id);
       }
@@ -27,7 +27,7 @@ export function getGenreIds(store: RootState, names: string[]): string[] {
   });
   const created: Record<string, Genre> = {};
   const ids = names.map((name) => {
-    const key = sameNameKey(name);
+    const key = genreKey(name);
     const existing = byKey.get(key);
     if (existing) {
       if (!store.library.genres[existing] && live[existing]) {
@@ -44,5 +44,6 @@ export function getGenreIds(store: RootState, names: string[]): string[] {
   if (Object.keys(created).length) {
     reduxStore.dispatch({payload: {library: {genres: created}}, type: UPDATE_LIBRARY});
   }
-  return ids;
+  // two spellings of one genre are one id, listed once
+  return ids.filter((id, index) => ids.indexOf(id) === index);
 }

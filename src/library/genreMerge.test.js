@@ -24,6 +24,15 @@ describe("mergeDuplicateGenres", () => {
     expect(merged.artists.ar.genreIds).toEqual(["rb1"]);
   });
 
+  it("merges spellings that differ by a hyphen, keeping the one used most", () => {
+    const lib = {...library(), genres: {a: {name: "Hip Hop"}, b: {name: "Hip-Hop"}},
+      tracks: {t1: {genreIds: ["a"], id: "t1"}, t2: {genreIds: ["a"], id: "t2"}, t3: {genreIds: ["b"], id: "t3"}},
+      albums: {}, artists: {}};
+    const {library: merged} = mergeDuplicateGenres(lib);
+    expect(merged.genres).toEqual({a: {name: "Hip Hop"}});
+    expect(merged.tracks.t3.genreIds).toEqual(["a"]);
+  });
+
   it("leaves untouched entities as the same objects, and a clean library as the same library", () => {
     const lib = library();
     expect(mergeDuplicateGenres(lib).library.tracks.t3).toBe(lib.tracks.t3);

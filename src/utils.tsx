@@ -32,6 +32,15 @@ export function sameNameKey(name: string): string {
 }
 
 /**
+ * `sameNameKey` for **genres**, where a hyphen is only spelling: "Folk-pop", "Folk pop" and
+ * "folk pop" are one genre (30 such groups were in the library, "Hip-Hop" beside "Hip Hop" among
+ * them). Not for artists, where a hyphen can be part of the name.
+ */
+export function genreKey(name: string): string {
+  return sameNameKey((name || '').replace(/[-\u2010-\u2015]+/g, ' '));
+}
+
+/**
  * The key two artist or album names are compared on: case and accents folded, punctuation gone.
  *
  * Folded *before* the strip, or `[^a-z0-9]` eats the accented letter itself and "Sigur Rós" keys

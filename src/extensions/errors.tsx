@@ -1,3 +1,4 @@
+import {genreKey} from '../utils';
 
 /**
  * Errors shared by all metadata extensions. An error means no extension has
@@ -160,7 +161,8 @@ export function unionGenres(genres?: Partial<Record<MetaSource, string[]>>): str
   return SOURCE_ORDER.reduce((all, source) => {
     return all.concat((genres && genres[source]) || []);
   }, [] as string[]).filter((genre) => {
-    const key = genre.trim().toLowerCase();
+    // the same fold genres are stored by, so two spellings of one genre count once
+    const key = genreKey(genre);
     if (!key || seen[key]) {
       return false;
     }

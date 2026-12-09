@@ -99,7 +99,8 @@ Two Electron processes plus an embedded HTTP server, communicating over IPC:
   beside "Schoolboy Q" and "R&B" beside "R&b". **Genres are created only through `getGenreIds` in
   `src/redux/genreIds.tsx`**, which dispatches them to the live store; they used to be written
   into whatever state object a caller held and survived only if it was sent back. Genres made before that
-  are merged on every load (`library/genreMerge.tsx`): same `sameNameKey`, the spelling with the
+  are merged on every load (`library/genreMerge.tsx`): same `genreKey` (`sameNameKey` with hyphens
+  read as spaces, genres only — "Folk-pop" is "Folk Pop"; 30 groups), the spelling with the
   most capitals wins ("R&B" over `formatGenre`'s "R&b" — MusicBrainz sends genres lowercase), and
   every reference moves to it. The drag-and-drop importer's genre lookup folds the same way.
 
