@@ -14,7 +14,6 @@ import {
   Owned,
   ownedIndex,
   refreshReleases,
-  uncheckableCount,
   visibleReleases,
   WINDOW_DAYS,
 } from './releases/store';
@@ -30,8 +29,6 @@ interface StateProps {
   owned: Owned;
   /** Total plays per artist id, to rank by what the listener actually plays. */
   playsByArtist: Record<string, number>;
-  /** Artists with no MusicBrainz id, which the check cannot cover. */
-  uncheckable: number;
 }
 
 interface OwnProps {
@@ -93,9 +90,6 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
           Release data from <span className="link" onClick={() => this.openUrl('https://musicbrainz.org/')}>
             MusicBrainz</span>
           {this.state.cache.lastAttemptAt ? ` · checked ${this.ago(this.state.cache.lastAttemptAt)}` : ''}
-          {this.props.uncheckable > 0 &&
-            ` · ${this.props.uncheckable} artists have no MusicBrainz id and are not checked ` +
-            '(the MusicBrainz extension finds them)'}
         </div>
       </div>
     );
@@ -315,11 +309,9 @@ export default connect(() => {
   // per instance, and keyed on the library only: this walks every track (see redux/memo.tsx)
   const owned = libraryMemo((state: RootState) => ownedIndex(state.library));
   const plays = libraryMemo(playsByArtistOf);
-  const uncheckable = libraryMemo((state: RootState) => uncheckableCount(state.library));
   return (state: RootState): StateProps => ({
     library: state.library,
     owned: owned(state),
     playsByArtist: plays(state),
-    uncheckable: uncheckable(state),
   });
 })(NewReleasesPage);

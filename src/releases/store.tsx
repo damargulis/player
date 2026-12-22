@@ -101,11 +101,6 @@ export function artistsByMbid(library: Pick<LibraryState, 'artists'>): Record<st
   return map;
 }
 
-/** How many artists cannot be checked because they have no MusicBrainz id. */
-export function uncheckableCount(library: Pick<LibraryState, 'artists'>): number {
-  return Object.values(library.artists).filter((artist) => !parseMbid(artist.mbid)).length;
-}
-
 /** The release, if it is a new record by someone in the library. */
 export function toRelease(group: ReleaseGroupResult, byMbid: Record<string, string[]>,
                           now: Date = new Date()): Release | undefined {
