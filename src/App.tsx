@@ -17,6 +17,7 @@ import {notYetApplied, parseSyncedPlays, syncedTrackUpdates} from './syncedPlays
 /** How often at most to push the DJ transcript to the mobile app while a reply streams. */
 const DJ_STATE_THROTTLE = 200;
 import {startConcertRefresher} from './concerts/background';
+import {startReleaseRefresher} from './releases/background';
 import {backfillDurations, needsDuration} from './library/durations';
 import {ipcRenderer} from 'electron';
 import EmptyPlaylist from './playlist/EmptyPlaylist';
@@ -123,6 +124,7 @@ class App extends React.Component<AppProps, AppState> {
   private playbackErrorTimer?: number;
   private stopQueuePersistence?: () => void;
   private stopConcertRefresher?: () => void;
+  private stopReleaseRefresher?: () => void;
 
   /**
    * The file currently loaded into the audio element.
@@ -400,6 +402,8 @@ class App extends React.Component<AppProps, AppState> {
       }, PLAYABILITY_SCAN_DELAY);
       // concerts once a day whether or not the tab is opened; new shows reach the sidebar count
       this.stopConcertRefresher = startConcertRefresher(() => reduxStore.getState().library);
+      // and new records by your artists, the same way, into the sidebar's New Releases count
+      this.stopReleaseRefresher = startReleaseRefresher(() => reduxStore.getState().library);
     }).catch((err: NodeJS.ErrnoException) => {
       if (err && err.code !== 'ENOENT') {
         // The library exists but could not be read - a locked file, a permissions problem, a
@@ -525,6 +529,9 @@ Nothing has been changed. Restart the app to try again; backups are in ${DATA_DI
     }
     if (this.stopConcertRefresher) {
       this.stopConcertRefresher();
+    }
+    if (this.stopReleaseRefresher) {
+      this.stopReleaseRefresher();
     }
   }
 

@@ -8,9 +8,10 @@ import {IS_DEV, IS_TEST} from './constants';
  * started a music backup, spent JamBase calls refreshing concerts, and advertised itself to the
  * phone as "MyMusic" — which could have synced the phone's plays into the dev library and
  * cleared them from the phone. The main process gates its own two (`bonjour`, `shortcuts`) in
- * `public/devSafety.js`; keep the variable's rules the same in both.
+ * `public/devSafety.js`; keep the variable's rules the same in both. `releases` is the daily
+ * MusicBrainz check for new records, which is harmless but needless from a dev copy.
  */
-export type ExternalEffect = 'backup' | 'concerts';
+export type ExternalEffect = 'backup' | 'concerts' | 'releases';
 
 /**
  * Whether an automatic external effect may run. Always in the installed app; in development and

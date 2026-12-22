@@ -1,0 +1,325 @@
+import {LibraryState} from './redux/actionTypes';
+import {setUnseenCount, subscribeRefreshed} from './releases/alerts';
+import {COVER_ART_BASE, musicBrainzUrl} from './extensions/musicbrainz/api';
+import {backgroundRefreshDue} from './releases/background';
+import './ConcertsPage.css';
+import {libraryMemo} from './redux/memo';
+import './NewReleasesPage.css';
+import React from 'react';
+import {connect} from 'react-redux';
+import {
+  isUpcoming,
+  loadCache,
+  markSeen,
+  Owned,
+  ownedIndex,
+  refreshReleases,
+  uncheckableCount,
+  visibleReleases,
+  WINDOW_DAYS,
+} from './releases/store';
+import {RootState} from './redux/store';
+import {emptyCache, Release, ReleaseCache} from './releases/types';
+import {localDate, sameNameKey} from './utils';
+
+type Filter = 'all' | 'new';
+type Sort = 'date' | 'plays';
+
+interface StateProps {
+  library: LibraryState;
+  owned: Owned;
+  /** Total plays per artist id, to rank by what the listener actually plays. */
+  playsByArtist: Record<string, number>;
+  /** Artists with no MusicBrainz id, which the check cannot cover. */
+  uncheckable: number;
+}
+
+interface OwnProps {
+  goToArtist(artistId: string): void;
+}
+
+type NewReleasesPageProps = StateProps & OwnProps;
+
+interface NewReleasesPageState {
+  cache: ReleaseCache;
+  loading: boolean;
+  progress?: string;
+  filter: Filter;
+  sort: Sort;
+  /** Releases that were new when the page was opened; outlives `markSeen`, as on concerts. */
+  highlighted: string[];
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesPageState> {
+  private mounted = false;
+  private stopWatchingRefreshes?: () => void;
+
+  constructor(props: NewReleasesPageProps) {
+    super(props);
+    this.state = {cache: emptyCache(), filter: 'all', highlighted: [], loading: false, sort: 'date'};
+  }
+
+  public componentDidMount(): void {
+    this.mounted = true;
+    const cache = loadCache();
+    // opening the page counts as having looked: drop the count but keep the markers on screen
+    this.setState({cache, highlighted: cache.unseen});
+    markSeen();
+    setUnseenCount(0);
+    // only when the background itself would, so a failure is not retried on every visit
+    if (backgroundRefreshDue(cache)) {
+      this.refresh(false);
+    }
+    this.stopWatchingRefreshes = subscribeRefreshed((next) => {
+      this.setState({cache: next, highlighted: this.merged(next.unseen)});
+    });
+  }
+
+  public componentWillUnmount(): void {
+    this.mounted = false;
+    if (this.stopWatchingRefreshes) {
+      this.stopWatchingRefreshes();
+    }
+  }
+
+  public render(): JSX.Element {
+    return (
+      <div className="main concerts-page">
+        {this.renderHeader()}
+        <div className="concerts-list">{this.renderBody()}</div>
+        <div className="concerts-footer">
+          Release data from <span className="link" onClick={() => this.openUrl('https://musicbrainz.org/')}>
+            MusicBrainz</span>
+          {this.state.cache.lastAttemptAt ? ` · checked ${this.ago(this.state.cache.lastAttemptAt)}` : ''}
+          {this.props.uncheckable > 0 &&
+            ` · ${this.props.uncheckable} artists have no MusicBrainz id and are not checked ` +
+            '(the MusicBrainz extension finds them)'}
+        </div>
+      </div>
+    );
+  }
+
+  private renderHeader(): JSX.Element {
+    const {highlighted, loading} = this.state;
+    return (
+      <div className="concerts-header">
+        <span className="concerts-title">New Releases</span>
+        <span className="concerts-where">
+          {`albums and EPs by your artists · last ${WINDOW_DAYS} days and announced`}
+        </span>
+        {this.renderGroup('Show', (
+          <>
+            {this.renderChip('filter', 'all', 'All')}
+            {highlighted.length > 0 && this.renderChip('filter', 'new', `New · ${highlighted.length}`, 'fresh')}
+          </>
+        ))}
+        {this.renderGroup('Sort', (
+          <>
+            {this.renderChip('sort', 'date', 'By date')}
+            {this.renderChip('sort', 'plays', 'By plays')}
+          </>
+        ))}
+        <span className="concerts-actions">
+          <button onClick={() => this.refresh(true)} disabled={loading}>
+            {loading ? (this.state.progress || 'Checking…') : 'Refresh'}
+          </button>
+        </span>
+      </div>
+    );
+  }
+
+  private renderGroup(label: string, options: JSX.Element): JSX.Element {
+    return (
+      <span className="concerts-group">
+        <span className="concerts-group-label">{label}</span>
+        <span className="concerts-segmented" role="group" aria-label={label}>{options}</span>
+      </span>
+    );
+  }
+
+  private renderChip(key: 'filter' | 'sort', value: string, label: string, extraClass: string = ''): JSX.Element {
+    const on = key === 'filter' ? this.state.filter === value : this.state.sort === value;
+    return (
+      <button
+        className={`concerts-chip ${extraClass} ${on ? 'on' : ''}`}
+        onClick={() => this.choose(key, value)}
+        title={value === 'new' ? 'Only the records that appeared since you last looked' : undefined}
+      >
+        {label}
+      </button>
+    );
+  }
+
+  private choose(key: 'filter' | 'sort', value: string): void {
+    if (key === 'filter') {
+      this.setState({filter: value as Filter});
+    } else {
+      this.setState({sort: value as Sort});
+    }
+  }
+
+  private renderBody(): JSX.Element | JSX.Element[] {
+    const releases = this.visible();
+    if (!releases.length) {
+      const {cache, filter, loading} = this.state;
+      return (
+        <div className="concerts-empty">
+          {loading
+            ? 'Checking MusicBrainz for new records…'
+            : !cache.lastAttemptAt
+              ? 'Nothing checked yet — hit Refresh.'
+              : filter === 'new'
+                ? 'Nothing new since you last looked.'
+                : `No new albums or EPs by artists in your library in the last ${WINDOW_DAYS} days.`}
+          {cache.error && <div className="concerts-error">{cache.error}</div>}
+        </div>
+      );
+    }
+    const out: JSX.Element[] = [];
+    if (this.state.cache.error) {
+      out.push(<div className="concerts-error" key="error">{this.state.cache.error}</div>);
+    }
+    if (this.state.sort === 'plays') {
+      return out.concat(releases.slice()
+        .sort((a, b) => this.plays(b) - this.plays(a) || b.date.localeCompare(a.date))
+        .map((release) => this.renderRelease(release)));
+    }
+    // announcements first, soonest first; then what is out, newest first
+    const upcoming = releases.filter((release) => isUpcoming(release.date)).reverse();
+    const released = releases.filter((release) => !isUpcoming(release.date));
+    if (upcoming.length) {
+      out.push(<div className="concerts-month" key="h-upcoming">Coming soon</div>);
+      upcoming.forEach((release) => out.push(this.renderRelease(release)));
+    }
+    if (released.length) {
+      out.push(<div className="concerts-month" key="h-out">Out now</div>);
+      released.forEach((release) => out.push(this.renderRelease(release)));
+    }
+    return out;
+  }
+
+  private renderRelease(release: Release): JSX.Element {
+    const plays = this.plays(release);
+    const artists = release.artistIds.filter((id) => this.props.library.artists[id]);
+    return (
+      <div className="concert-row" key={release.id}>
+        <img
+          className="release-cover"
+          src={`${COVER_ART_BASE}/release-group/${release.id}/front-250`}
+          alt=""
+          onError={(evt) => (evt.target as HTMLImageElement).style.visibility = 'hidden'}
+        />
+        <span className="concert-date">{this.renderDate(release.date)}</span>
+        <span className="concert-main">
+          <div className="concert-artists">
+            {this.state.highlighted.indexOf(release.id) >= 0 && <span className="concert-new">New</span>}
+            {release.title}
+            {release.type !== 'Album' && <span className="release-type">{release.type}</span>}
+          </div>
+          <div className="concert-venue">
+            {artists.map((id, i) => (
+              <React.Fragment key={id}>
+                {i > 0 && ', '}
+                <span className="link" onClick={() => this.props.goToArtist(id)}>
+                  {this.props.library.artists[id].name}
+                </span>
+              </React.Fragment>
+            ))}
+            {/* the full credit when it says more than the one name: "… & SZA", "TVAM x …" */}
+            {release.credit && artists.length === 1 &&
+              sameNameKey(release.credit) !== sameNameKey(this.props.library.artists[artists[0]].name) &&
+              ` · ${release.credit}`}
+          </div>
+        </span>
+        <span className="concert-plays">{plays ? `${plays.toLocaleString()} plays` : 'unplayed'}</span>
+        <button onClick={() => this.openUrl(musicBrainzUrl('release-group', release.id))}>MusicBrainz</button>
+      </div>
+    );
+  }
+
+  /** "Nov 19", or the month or year alone when that is all MusicBrainz knows. */
+  private renderDate(date: string): JSX.Element {
+    if (date.length === 4) {
+      return <div className="day">{date}</div>;
+    }
+    const parsed = localDate(date);
+    return (
+      <>
+        <div className="dow">{date.length === 7 ? parsed.getFullYear() : MONTHS[parsed.getMonth()]}</div>
+        <div className="day">{date.length === 7 ? MONTHS[parsed.getMonth()] : parsed.getDate()}</div>
+      </>
+    );
+  }
+
+  private plays(release: Release): number {
+    return release.artistIds.reduce((total, id) => total + (this.props.playsByArtist[id] || 0), 0);
+  }
+
+  private visible(): Release[] {
+    const releases = visibleReleases(this.state.cache, this.props.owned);
+    return this.state.filter === 'new'
+      ? releases.filter((release) => this.state.highlighted.indexOf(release.id) >= 0)
+      : releases;
+  }
+
+  private merged(ids: string[]): string[] {
+    return this.state.highlighted.concat(ids.filter((id) => this.state.highlighted.indexOf(id) < 0));
+  }
+
+  private async refresh(force: boolean): Promise<void> {
+    this.setState({loading: true, progress: undefined});
+    const cache = await refreshReleases(this.props.library, {
+      force,
+      onProgress: (batch, total) => {
+        if (this.mounted) {
+          this.setState({progress: `Checking ${batch}/${total}…`});
+        }
+      },
+    });
+    if (this.mounted) {
+      this.setState({cache, highlighted: this.merged(cache.unseen), loading: false, progress: undefined});
+      markSeen();
+      setUnseenCount(0);
+    } else {
+      setUnseenCount(cache.unseen.length);
+    }
+  }
+
+  private ago(when: number): string {
+    const hours = Math.round((Date.now() - when) / (60 * 60 * 1000));
+    if (hours < 1) {
+      return 'just now';
+    }
+    return hours < 24 ? `${hours}h ago` : `${Math.round(hours / 24)}d ago`;
+  }
+
+  private openUrl(url: string): void {
+    const {shell} = require('electron');
+    shell.openExternal(url);
+  }
+}
+
+function playsByArtistOf(state: RootState): Record<string, number> {
+  const plays: Record<string, number> = {};
+  Object.values(state.library.tracks).forEach((track) => {
+    track.artistIds.forEach((id) => {
+      plays[id] = (plays[id] || 0) + track.playCount;
+    });
+  });
+  return plays;
+}
+
+export default connect(() => {
+  // per instance, and keyed on the library only: this walks every track (see redux/memo.tsx)
+  const owned = libraryMemo((state: RootState) => ownedIndex(state.library));
+  const plays = libraryMemo(playsByArtistOf);
+  const uncheckable = libraryMemo((state: RootState) => uncheckableCount(state.library));
+  return (state: RootState): StateProps => ({
+    library: state.library,
+    owned: owned(state),
+    playsByArtist: plays(state),
+    uncheckable: uncheckable(state),
+  });
+})(NewReleasesPage);

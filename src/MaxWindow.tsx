@@ -12,6 +12,7 @@ import GenrePicker from './GenrePicker';
 import Header from './Header';
 import {describeDownloads, inDownloads} from './importGuard';
 import {boundTo} from './redux/memo';
+import NewReleasesPage from './NewReleasesPage';
 import NewTracksPage from './NewTracksPage';
 import PlaylistPage from './PlaylistPage';
 import PlaylistPicker from './PlaylistPicker';
@@ -188,6 +189,8 @@ class MaxWindow extends React.Component<MaxWindowProps, MaxWindowState> {
       return <DJPage />;
     case 'concerts':
       return <ConcertsPage goToArtist={(artistId) => this.goToArtist(artistId)} />;
+    case 'releases':
+      return <NewReleasesPage goToArtist={(artistId) => this.goToArtist(artistId)} />;
     case 'stats':
       return (
         <StatsPage

@@ -13,6 +13,10 @@ const MIN_SCORE = 90;
 
 export interface ArtistCredit {
   name: string;
+  /** Present on search results; what a release is attributed to an artist by. */
+  artist?: {id: string};
+  /** What joins this credit to the next: " & ", " feat. ". */
+  joinphrase?: string;
 }
 
 export interface ReleaseGroupResult {
@@ -213,6 +217,34 @@ export function searchReleaseGroups(albumName: string, artistName?: string): Pro
   const url = `${API_BASE}/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=10`;
   return apiFetch(url).then((data: {'release-groups'?: ReleaseGroupResult[]}) => {
     return data['release-groups'] || [];
+  });
+}
+
+/**
+ * The search for recent releases by many artists at once.
+ *
+ * One query covers a whole batch of artists (`arid:(a OR b …)`), with the date window and the
+ * release types in the query itself, so a batch of 40 artists costs one request rather than 40
+ * and a page is not filled with live bootlegs only to be thrown away. `since` is a `YYYY-MM-DD`
+ * day. Ids must be bare mbids: they are not escaped.
+ */
+export function recentReleaseGroupsQuery(artistMbids: string[], since: string, excludedTypes: string[]): string {
+  const excluded = excludedTypes.map((type) => `"${type.toLowerCase()}"`).join(' OR ');
+  return `arid:(${artistMbids.join(' OR ')}) AND firstreleasedate:[${since} TO *]` +
+    ` AND primarytype:(album OR ep) AND NOT secondarytype:(${excluded})`;
+}
+
+export interface ReleaseGroupPage {
+  count: number;
+  groups: ReleaseGroupResult[];
+}
+
+export function searchRecentReleaseGroups(
+    artistMbids: string[], since: string, excludedTypes: string[], offset: number = 0): Promise<ReleaseGroupPage> {
+  const query = recentReleaseGroupsQuery(artistMbids, since, excludedTypes);
+  const url = `${API_BASE}/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=100&offset=${offset}`;
+  return apiFetch(url).then((data: {'count'?: number; 'release-groups'?: ReleaseGroupResult[]}) => {
+    return {count: data.count || 0, groups: data['release-groups'] || []};
   });
 }
 
