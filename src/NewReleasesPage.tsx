@@ -21,7 +21,7 @@ import {RootState} from './redux/store';
 import {emptyCache, Release, ReleaseCache} from './releases/types';
 import {localDate, sameNameKey} from './utils';
 
-type Filter = 'all' | 'new';
+type Filter = 'all' | 'favorites' | 'new';
 type Sort = 'date' | 'plays';
 
 interface StateProps {
@@ -29,6 +29,8 @@ interface StateProps {
   owned: Owned;
   /** Total plays per artist id, to rank by what the listener actually plays. */
   playsByArtist: Record<string, number>;
+  /** Artists with a favourited track, as the concerts page counts them. */
+  favoriteArtistIds: Record<string, boolean>;
 }
 
 interface OwnProps {
@@ -106,6 +108,7 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
         {this.renderGroup('Show', (
           <>
             {this.renderChip('filter', 'all', 'All')}
+            {this.renderChip('filter', 'favorites', 'Favorites')}
             {highlighted.length > 0 && this.renderChip('filter', 'new', `New · ${highlighted.length}`, 'fresh')}
           </>
         ))}
@@ -166,6 +169,8 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
               ? 'Nothing checked yet — hit Refresh.'
               : filter === 'new'
                 ? 'Nothing new since you last looked.'
+                : filter === 'favorites'
+                  ? `No new albums or EPs by your favorite artists in the last ${WINDOW_DAYS} days.`
                 : `No new albums or EPs by artists in your library in the last ${WINDOW_DAYS} days.`}
           {cache.error && <div className="concerts-error">{cache.error}</div>}
         </div>
@@ -198,7 +203,7 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
     const plays = this.plays(release);
     const artists = release.artistIds.filter((id) => this.props.library.artists[id]);
     return (
-      <div className="concert-row" key={release.id}>
+      <div className={`concert-row ${this.isLoved(release) ? 'loved' : ''}`} key={release.id}>
         <img
           className="release-cover"
           src={`${COVER_ART_BASE}/release-group/${release.id}/front-250`}
@@ -253,9 +258,16 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
 
   private visible(): Release[] {
     const releases = visibleReleases(this.state.cache, this.props.owned);
+    if (this.state.filter === 'favorites') {
+      return releases.filter((release) => this.isLoved(release));
+    }
     return this.state.filter === 'new'
       ? releases.filter((release) => this.state.highlighted.indexOf(release.id) >= 0)
       : releases;
+  }
+
+  private isLoved(release: Release): boolean {
+    return release.artistIds.some((id) => this.props.favoriteArtistIds[id]);
   }
 
   private merged(ids: string[]): string[] {
@@ -295,23 +307,28 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
   }
 }
 
-function playsByArtistOf(state: RootState): Record<string, number> {
-  const plays: Record<string, number> = {};
+/** Plays and favourites per artist, in one walk over every track. */
+function rollupOf(state: RootState): Pick<StateProps, 'favoriteArtistIds' | 'playsByArtist'> {
+  const playsByArtist: Record<string, number> = {};
+  const favoriteArtistIds: Record<string, boolean> = {};
   Object.values(state.library.tracks).forEach((track) => {
     track.artistIds.forEach((id) => {
-      plays[id] = (plays[id] || 0) + track.playCount;
+      playsByArtist[id] = (playsByArtist[id] || 0) + track.playCount;
+      if (track.favorites && track.favorites.length) {
+        favoriteArtistIds[id] = true;
+      }
     });
   });
-  return plays;
+  return {favoriteArtistIds, playsByArtist};
 }
 
 export default connect(() => {
   // per instance, and keyed on the library only: this walks every track (see redux/memo.tsx)
   const owned = libraryMemo((state: RootState) => ownedIndex(state.library));
-  const plays = libraryMemo(playsByArtistOf);
+  const rollup = libraryMemo(rollupOf);
   return (state: RootState): StateProps => ({
+    ...rollup(state),
     library: state.library,
     owned: owned(state),
-    playsByArtist: plays(state),
   });
 })(NewReleasesPage);

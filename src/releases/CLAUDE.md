@@ -51,7 +51,8 @@ Only when every batch fails is the refresh a failure, changing nothing but the e
 
 As concerts: `findUnseen` diffs each refresh and carries unseen ids forward until the page is
 opened, `markSeen` clears them, the page's `highlighted` outlives that so the **New** toggle keeps
-working, and the count reaches the sidebar through `alerts.tsx`. Nothing is flagged until a
+working, **Favorites** keeps records by an artist with a favourited track (the concerts
+page's definition), and the count reaches the sidebar through `alerts.tsx`. Nothing is flagged until a
 refresh has got through once (`initialized`), since on the first every record is technically new.
 
 `background.tsx` checks 3 minutes after launch (a minute after concerts) and hourly, refreshing a
