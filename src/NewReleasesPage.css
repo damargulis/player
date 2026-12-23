@@ -17,13 +17,20 @@
   vertical-align: 1px;
 }
 
-.release-bandcamp {
+.release-buy {
   white-space: nowrap;
   /* the widest label, so the plays column lines up whichever kind of link a row has */
   min-width: 11.5em;
 }
 
 /* a search is a guess, so it reads quieter than a real link */
-.release-bandcamp.search {
+.release-buy.search {
   color: var(--text-faint);
+}
+
+/* one line: a credit can name twenty people */
+.release-credit {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

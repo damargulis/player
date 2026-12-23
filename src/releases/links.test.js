@@ -3,8 +3,10 @@ import {
   ARTIST_RECHECK_MS,
   bandcampAlbumUrl,
   bandcampArtistUrl,
-  bandcampLink,
+  buyLink,
+  LINKS_VERSION,
   RELEASE_RECHECK_MS,
+  shopUrls,
 } from "./links";
 
 const NOW = Date.now();
@@ -41,7 +43,10 @@ describe("addLinks", () => {
       calls,
       lookups: {
         artistUrls: async (id) => { calls.push(`artist:${id}`); return artistUrls[id] || []; },
-        releaseUrls: async (id) => { calls.push(`release:${id}`); return releaseUrls[id] || []; },
+        releaseUrls: async (id) => {
+          calls.push(`release:${id}`);
+          return (releaseUrls[id] || []).map((url) => ({type: "purchase for download", url}));
+        },
       },
     };
   };
@@ -62,7 +67,10 @@ describe("addLinks", () => {
     const {calls, lookups: l} = lookups({}, {});
     const previous = {
       artistBandcamp: {[mbid(1)]: {checkedAt: NOW - 1000}},
-      releases: [release({linksCheckedAt: NOW - 1000}), release({bandcamp: "https://x.bandcamp.com/album/y", id: "rg-2"})],
+      releases: [
+        release({linksCheckedAt: NOW - 1000, linksVersion: LINKS_VERSION}),
+        release({bandcamp: "https://x.bandcamp.com/album/y", id: "rg-2", linksVersion: LINKS_VERSION}),
+      ],
     };
     const fresh = [release(), release({id: "rg-2"})];
     const result = await addLinks(fresh, previous, library, shown, l, NOW);
@@ -86,13 +94,50 @@ describe("addLinks", () => {
   });
 });
 
-describe("bandcampLink", () => {
-  it("prefers the record, then the artist, then a search", () => {
-    expect(bandcampLink(release({bandcamp: "https://a.bandcamp.com/album/b"}), {}, library))
-      .toEqual({kind: "album", url: "https://a.bandcamp.com/album/b"});
-    expect(bandcampLink(release(), {[mbid(1)]: {checkedAt: 1, url: "https://julienbaker.bandcamp.com/"}}, library))
+describe("shopUrls", () => {
+  it("takes Apple and Qobuz only as downloads for sale, and not Qobuz's player", () => {
+    expect(shopUrls([
+      {type: "streaming", url: "https://music.apple.com/us/album/streamed"},
+      {type: "purchase for download", url: "https://music.apple.com/us/album/bought"},
+      {type: "purchase for download", url: "https://open.qobuz.com/album/player"},
+      {type: "purchase for download", url: "https://www.qobuz.com/us-en/album/x/y"},
+      {type: "free streaming", url: "https://a.bandcamp.com/album/b"},
+    ])).toEqual({
+      apple: "https://music.apple.com/us/album/bought",
+      bandcamp: "https://a.bandcamp.com/album/b",
+      qobuz: "https://www.qobuz.com/us-en/album/x/y",
+    });
+    expect(shopUrls([{type: "streaming", url: "https://music.apple.com/us/album/1"}]).apple).toBeUndefined();
+  });
+
+  it("looks a record up again once, when it was read before Apple and Qobuz were", async () => {
+    const calls = [];
+    const lookups = {
+      artistUrls: async () => [],
+      releaseUrls: async (id) => {
+        calls.push(id);
+        return [{type: "purchase for download", url: "https://music.apple.com/us/album/1"}];
+      },
+    };
+    const old = release({linksCheckedAt: NOW - 1000});
+    const result = await addLinks([release()], {releases: [old]}, library, shown, lookups, NOW);
+    expect(calls).toEqual(["rg-1"]);
+    expect(result.releases[0].apple).toBe("https://music.apple.com/us/album/1");
+    await addLinks([release()], {releases: result.releases}, library, shown, lookups, NOW + 1000);
+    expect(calls).toEqual(["rg-1"]);
+  });
+});
+
+describe("buyLink", () => {
+  it("goes Bandcamp, Apple, Qobuz, the artist's Bandcamp, then a search", () => {
+    const shops = {apple: "https://music.apple.com/a", bandcamp: "https://a.bandcamp.com/album/b", qobuz: "https://www.qobuz.com/q"};
+    expect(buyLink(release(shops), {}, library)).toEqual({kind: "bandcamp", url: shops.bandcamp});
+    expect(buyLink(release({...shops, bandcamp: undefined}), {}, library)).toEqual({kind: "apple", url: shops.apple});
+    expect(buyLink(release({qobuz: shops.qobuz}), {[mbid(1)]: {checkedAt: 1, url: "https://julienbaker.bandcamp.com/"}}, library))
+      .toEqual({kind: "qobuz", url: shops.qobuz});
+    expect(buyLink(release(), {[mbid(1)]: {checkedAt: 1, url: "https://julienbaker.bandcamp.com/"}}, library))
       .toEqual({kind: "artist", url: "https://julienbaker.bandcamp.com/"});
-    expect(bandcampLink(release(), {[mbid(1)]: {checkedAt: 1}}, library)).toEqual({
+    expect(buyLink(release(), {[mbid(1)]: {checkedAt: 1}}, library)).toEqual({
       kind: "search",
       url: "https://bandcamp.com/search?q=Julien%20Baker%20This%20World%20or%20the%20Next&item_type=a",
     });

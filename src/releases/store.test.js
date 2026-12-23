@@ -80,7 +80,8 @@ describe("toRelease", () => {
   it("drops what is not a new record by someone in the library", () => {
     expect(toRelease(group({"artist-credit": [{artist: {id: mbid(9)}, name: "X"}]}), byMbid, NOW)).toBeUndefined();
     expect(toRelease(group({"secondary-types": ["Live"]}), byMbid, NOW)).toBeUndefined();
-    expect(toRelease(group({"primary-type": "Single"}), byMbid, NOW)).toBeUndefined();
+    expect(toRelease(group({"primary-type": "Broadcast"}), byMbid, NOW)).toBeUndefined();
+    expect(toRelease(group({"primary-type": "Single"}), byMbid, NOW).type).toBe("Single");
     expect(toRelease(group({"first-release-date": day(-200)}), byMbid, NOW)).toBeUndefined();
     expect(toRelease(group({"secondary-types": ["Mixtape/Street"]}), byMbid, NOW)).toBeDefined();
   });
@@ -88,7 +89,7 @@ describe("toRelease", () => {
   it("asks for the window and the types in the query itself", () => {
     const query = recentReleaseGroupsQuery([mbid(1), mbid(2)], "2026-01-01", ["Live", "DJ-mix"]);
     expect(query).toBe(`arid:(${mbid(1)} OR ${mbid(2)}) AND firstreleasedate:[2026-01-01 TO *]` +
-      ' AND primarytype:(album OR ep) AND NOT secondarytype:("live" OR "dj-mix")');
+      ' AND primarytype:(album OR ep OR single) AND NOT secondarytype:("live" OR "dj-mix")');
   });
 });
 
@@ -106,6 +107,13 @@ describe("what you already own", () => {
     expect(isOwned(release({title: "double infinity [Bonus Tracks]"}), owned)).toBe(true);
     expect(isOwned(release({artistIds: ["a2"], title: "Double Infinity"}), owned)).toBe(false);
     expect(isOwned(release({title: "Double"}), owned)).toBe(false);
+  });
+
+  it("counts a single as owned when its song is in the library, but not an album", () => {
+    const owned = ownedIndex({...library, tracks: {t: {artistIds: ["a1"], id: "t", name: "Vampire Empire"}}});
+    expect(isOwned(release({title: "Vampire Empire (Radio Edit)", type: "Single"}), owned)).toBe(true);
+    expect(isOwned(release({title: "Vampire Empire", type: "Album"}), owned)).toBe(false);
+    expect(isOwned(release({artistIds: ["a2"], title: "Vampire Empire", type: "Single"}), owned)).toBe(false);
   });
 
   it("leaves owned and expired records off the page", () => {
@@ -127,6 +135,11 @@ describe("findUnseen", () => {
   it("flags new records and carries forward the ones not yet seen", () => {
     const previous = {...emptyCache(), initialized: true, releases: [r("1"), r("2")], unseen: ["2"]};
     expect(findUnseen(previous, [r("1"), r("2"), r("3")], owned)).toEqual(["2", "3"]);
+  });
+
+  it("never flags a single, which is hidden unless asked for", () => {
+    const previous = {...emptyCache(), initialized: true};
+    expect(findUnseen(previous, [{...r("4"), type: "Single"}, r("5")], owned)).toEqual(["5"]);
   });
 
   it("never flags a record already in the library", () => {

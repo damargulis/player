@@ -1,6 +1,6 @@
 # src/releases/ — new records by artists in the library
 
-The **New Releases** page (`src/NewReleasesPage.tsx`) lists albums and EPs by library artists
+The **New Releases** page (`src/NewReleasesPage.tsx`) lists albums and EPs (and singles, on request) by library artists
 released in the last `WINDOW_DAYS` (60), plus anything **announced** with a future date, which
 MusicBrainz often lists weeks early. It is deliberately not a discography: nothing older than the
 window is fetched, stored or shown. It is built the same way as the concert tracker
@@ -10,7 +10,7 @@ window is fetched, stored or shown. It is built the same way as the concert trac
 
 **One search per 40 artists, not one browse per artist.** `recentReleaseGroupsQuery`
 (`extensions/musicbrainz/api.tsx`) puts a whole batch in one Lucene query —
-`arid:(a OR b …) AND firstreleasedate:[<60 days ago> TO *] AND primarytype:(album OR ep) AND NOT
+`arid:(a OR b …) AND firstreleasedate:[<60 days ago> TO *] AND primarytype:(album OR ep OR single) AND NOT
 secondarytype:(…)` — so the ~1,013 artists with an mbid cost ~26 requests (about 30s at 1 req/s
 on a quiet day) and every artist is checked daily. Browsing release groups per artist would be
 ~1,000 requests, plus paging for prolific artists. The type exclusion is in the query because
@@ -37,19 +37,35 @@ or by title among the albums of an artist on the credit, each side also compared
 trailing "(Deluxe)"/"[Bonus Tracks]". Checked at render too, so importing the album makes it
 disappear without a refresh.
 
-## Bandcamp links
+## Where to buy
 
-Each record gets a Bandcamp button (`links.tsx`): the record's own page when a release in its group
-links one (one `release?release-group=…&inc=url-rels` request), else the **artist's** page (their
-url-rels, looked up only for records with no page of their own — also where a pre-order of an
-announced record appears), else a Bandcamp search for artist + title, which is a plain link. The
-label says which, and a search is drawn quieter. Measured on the first real run over 57 records:
-19 album pages, 12 artist pages, 26 searches. Lookups are carried forward in `releases.json`
-(`Release.bandcamp`/`linksCheckedAt`, `artistBandcamp` by artist mbid) so they are not repeated
-daily: a record without a page is re-asked weekly (links get added after release), an artist
-monthly, and only for records shown, not owned ones. A failed lookup is left unchecked and never
-fails the refresh. The first refresh after this shipped costs ~100 extra requests; after that, a
-handful a day.
+Each record gets one buy button (`links.tsx`), the first of: the record's **Bandcamp** page, its
+**Apple** (iTunes Store) page, its **Qobuz** page, the **artist's Bandcamp** (also where a pre-order
+of an announced record appears), or a **Bandcamp search** for artist + title, which is a plain
+link. Stores selling *this record* come before the artist's page, which may not have it yet. The
+label says which; a search is drawn quieter. Record links come from one
+`release?release-group=…&inc=url-rels` request; Apple and Qobuz count only when MusicBrainz files
+them as **"purchase for download"** (a streaming link is not a shop), and `open.qobuz.com` is
+Qobuz's player, not its store. Across 59 records the download links were Qobuz 33, Apple 33,
+Bandcamp 20, 7digital 13, HDtracks 4, Beatport 2, Bleep and mora 1. The artist's page is looked
+up only for a record with no shop of its own.
+
+Lookups are carried forward in `releases.json` (`Release.bandcamp`/`apple`/`qobuz`/
+`linksCheckedAt`/`linksVersion`, `artistBandcamp` by artist mbid) so they are not repeated daily:
+a record with a Bandcamp page is settled, any other is re-asked weekly (links get added after
+release), an artist monthly, and only for records shown, not owned ones. `LINKS_VERSION` is
+stored per record so that reading a new kind of link re-asks every record once instead of
+waiting out the week — the same idea as `Track.genius.missedBy`. A failed lookup is left
+unchecked and never fails the refresh.
+
+## Singles
+
+Singles are fetched with everything else but shown only with the **Singles** toggle (off by
+default — they outnumber albums and EPs several times over, and an album's run-up is usually three
+or four of them) and **never counted as new**, so the sidebar count only ever names things the
+page shows by default. A single is also owned when one of its artist's **tracks** has its title
+(trailing "(Radio Edit)" and the like ignored), since a single is usually a song off an album
+already in the library.
 
 ## Failures
 

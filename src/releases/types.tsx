@@ -3,7 +3,7 @@ export interface Release {
   /** MusicBrainz release-group id, stable across refreshes. */
   id: string;
   title: string;
-  /** "Album" or "EP". */
+  /** "Album", "EP" or "Single". */
   type: string;
   /** `first-release-date` as MusicBrainz gives it: "2026-11-19", "2026-11" or "2027". */
   date: string;
@@ -13,8 +13,13 @@ export interface Release {
   credit: string;
   /** The record's own Bandcamp page, when MusicBrainz links one. */
   bandcamp?: string;
+  /** Its iTunes Store and Qobuz download pages, when MusicBrainz files them as purchases. */
+  apple?: string;
+  qobuz?: string;
   /** When its links were last looked up; one without a Bandcamp page is looked at again weekly. */
   linksCheckedAt?: number;
+  /** `LINKS_VERSION` when they were; an older one is looked up again. */
+  linksVersion?: number;
 }
 
 /** An artist's Bandcamp page, or that they had none when last asked. */

@@ -231,7 +231,7 @@ export function searchReleaseGroups(albumName: string, artistName?: string): Pro
 export function recentReleaseGroupsQuery(artistMbids: string[], since: string, excludedTypes: string[]): string {
   const excluded = excludedTypes.map((type) => `"${type.toLowerCase()}"`).join(' OR ');
   return `arid:(${artistMbids.join(' OR ')}) AND firstreleasedate:[${since} TO *]` +
-    ` AND primarytype:(album OR ep) AND NOT secondarytype:(${excluded})`;
+    ` AND primarytype:(album OR ep OR single) AND NOT secondarytype:(${excluded})`;
 }
 
 export interface ReleaseGroupPage {
@@ -248,16 +248,27 @@ export function searchRecentReleaseGroups(
   });
 }
 
+/** A url and what MusicBrainz says it is: "purchase for download", "streaming", … */
+export interface LinkedUrl {
+  type: string;
+  url: string;
+}
+
 /**
- * Every url linked from any release in a release group — store pages, streaming, Bandcamp.
- * One request. Links sit on releases far more often than on the group itself.
+ * Every url linked from any release in a release group — store pages, streaming, Bandcamp —
+ * with its relationship type. One request. Links sit on releases far more often than on the
+ * group itself.
  */
-export function browseReleaseUrls(releaseGroupMbid: string): Promise<string[]> {
+export function browseReleaseUrls(releaseGroupMbid: string): Promise<LinkedUrl[]> {
   const url = `${API_BASE}/release?release-group=${releaseGroupMbid}&inc=url-rels&fmt=json&limit=100`;
   return apiFetch(url).then((data: {releases?: Array<{relations?: UrlRelation[]}>}) => {
-    const relations = (data.releases || []).reduce((all, release) => all.concat(release.relations || []),
-      [] as UrlRelation[]);
-    return urlsOf(relations);
+    const linked: LinkedUrl[] = [];
+    (data.releases || []).forEach((release) => (release.relations || []).forEach((relation) => {
+      if (relation.url && relation.url.resource) {
+        linked.push({type: relation.type, url: relation.url.resource});
+      }
+    }));
+    return linked;
   });
 }
 

@@ -3,12 +3,13 @@ import {setUnseenCount, subscribeRefreshed} from './releases/alerts';
 import {COVER_ART_BASE, musicBrainzUrl} from './extensions/musicbrainz/api';
 import {backgroundRefreshDue} from './releases/background';
 import './ConcertsPage.css';
-import {bandcampLink} from './releases/links';
+import {buyLink, BuyLink} from './releases/links';
 import {libraryMemo} from './redux/memo';
 import './NewReleasesPage.css';
 import React from 'react';
 import {connect} from 'react-redux';
 import {
+  isSingle,
   isUpcoming,
   loadCache,
   markSeen,
@@ -48,7 +49,25 @@ interface NewReleasesPageState {
   sort: Sort;
   /** Releases that were new when the page was opened; outlives `markSeen`, as on concerts. */
   highlighted: string[];
+  /** Whether singles are shown. Off by default: they outnumber everything else. */
+  singles: boolean;
 }
+
+const BUY_LABELS: Record<BuyLink['kind'], string> = {
+  apple: 'Apple',
+  artist: 'Artist on Bandcamp',
+  bandcamp: 'Bandcamp',
+  qobuz: 'Qobuz',
+  search: 'Search Bandcamp',
+};
+
+const BUY_TITLES: Record<BuyLink['kind'], string> = {
+  apple: 'Buy this record on the iTunes Store (no Bandcamp page linked)',
+  artist: 'No shop is linked for this record yet; this is the artist’s Bandcamp',
+  bandcamp: 'This record on Bandcamp',
+  qobuz: 'Buy this record on Qobuz (no Bandcamp or Apple page linked)',
+  search: 'MusicBrainz knows no shop for this record or artist; this searches Bandcamp for it',
+};
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -58,7 +77,7 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
 
   constructor(props: NewReleasesPageProps) {
     super(props);
-    this.state = {cache: emptyCache(), filter: 'all', highlighted: [], loading: false, sort: 'date'};
+    this.state = {cache: emptyCache(), filter: 'all', highlighted: [], loading: false, singles: false, sort: 'date'};
   }
 
   public componentDidMount(): void {
@@ -104,7 +123,8 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
       <div className="concerts-header">
         <span className="concerts-title">New Releases</span>
         <span className="concerts-where">
-          {`albums and EPs by your artists · last ${WINDOW_DAYS} days and announced`}
+          {`${this.state.singles ? 'albums, EPs and singles' : 'albums and EPs'} by your artists · ` +
+            `last ${WINDOW_DAYS} days and announced`}
         </span>
         {this.renderGroup('Show', (
           <>
@@ -112,6 +132,15 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
             {this.renderChip('filter', 'favorites', 'Favorites')}
             {highlighted.length > 0 && this.renderChip('filter', 'new', `New · ${highlighted.length}`, 'fresh')}
           </>
+        ))}
+        {this.renderGroup('Include', (
+          <button
+            className={`concerts-chip ${this.state.singles ? 'on' : ''}`}
+            onClick={() => this.setState({singles: !this.state.singles})}
+            title="Singles are left out unless this is on, and never counted as new"
+          >
+            {`Singles · ${this.singleCount()}`}
+          </button>
         ))}
         {this.renderGroup('Sort', (
           <>
@@ -218,7 +247,7 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
             {release.title}
             {release.type !== 'Album' && <span className="release-type">{release.type}</span>}
           </div>
-          <div className="concert-venue">
+          <div className="concert-venue release-credit" title={release.credit}>
             {artists.map((id, i) => (
               <React.Fragment key={id}>
                 {i > 0 && ', '}
@@ -234,23 +263,21 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
           </div>
         </span>
         <span className="concert-plays">{plays ? `${plays.toLocaleString()} plays` : 'unplayed'}</span>
-        {this.renderBandcamp(release)}
+        {this.renderBuy(release)}
         <button onClick={() => this.openUrl(musicBrainzUrl('release-group', release.id))}>MusicBrainz</button>
       </div>
     );
   }
 
-  private renderBandcamp(release: Release): JSX.Element {
-    const link = bandcampLink(release, this.state.cache.artistBandcamp, this.props.library);
-    const label = {album: 'Bandcamp', artist: 'Artist on Bandcamp', search: 'Search Bandcamp'}[link.kind];
-    const title = {
-      album: 'This record on Bandcamp',
-      artist: 'MusicBrainz links no Bandcamp page for this record yet; this is the artist’s',
-      search: 'MusicBrainz knows no Bandcamp page for this record or artist; this searches for it',
-    }[link.kind];
+  private renderBuy(release: Release): JSX.Element {
+    const link = buyLink(release, this.state.cache.artistBandcamp, this.props.library);
     return (
-      <button className={`release-bandcamp ${link.kind}`} title={title} onClick={() => this.openUrl(link.url)}>
-        {label}
+      <button
+        className={`release-buy ${link.kind}`}
+        title={BUY_TITLES[link.kind]}
+        onClick={() => this.openUrl(link.url)}
+      >
+        {BUY_LABELS[link.kind]}
       </button>
     );
   }
@@ -273,8 +300,13 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
     return release.artistIds.reduce((total, id) => total + (this.props.playsByArtist[id] || 0), 0);
   }
 
+  private singleCount(): number {
+    return visibleReleases(this.state.cache, this.props.owned).filter(isSingle).length;
+  }
+
   private visible(): Release[] {
-    const releases = visibleReleases(this.state.cache, this.props.owned);
+    const releases = visibleReleases(this.state.cache, this.props.owned)
+      .filter((release) => this.state.singles || !isSingle(release));
     if (this.state.filter === 'favorites') {
       return releases.filter((release) => this.isLoved(release));
     }

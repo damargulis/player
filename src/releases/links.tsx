@@ -1,23 +1,32 @@
 import {LibraryState} from '../redux/actionTypes';
-import {browseReleaseUrls, lookupArtistUrls, parseMbid} from '../extensions/musicbrainz/api';
+import {browseReleaseUrls, LinkedUrl, lookupArtistUrls, parseMbid} from '../extensions/musicbrainz/api';
 import {ArtistLink, Release} from './types';
 
 /**
- * Where to get a new record on Bandcamp.
+ * Where to buy a new record.
  *
- * MusicBrainz links Bandcamp from a release's url relationships for about a fifth of the new
- * records here, and from the artist's for about half of the rest. So the page links the record's
- * own page when there is one, the artist's page otherwise — which is also where a pre-order of an
- * announced record appears — and a Bandcamp search when MusicBrainz knows of neither.
+ * In order: the record's own Bandcamp page, then its Apple (iTunes Store) and Qobuz download
+ * pages, then the artist's Bandcamp page — which is also where a pre-order of an announced record
+ * appears — and a Bandcamp search when MusicBrainz knows of none of those. The stores that sell
+ * *this record* come before the artist's page, which may not have it yet. Among 59 new records
+ * here, MusicBrainz filed 33 Apple and 33 Qobuz download links against 20 Bandcamp ones.
  */
 
 const DAY = 24 * 60 * 60 * 1000;
-/** Links are added after release, so a record without one is looked at again weekly. */
+/** Links are added after release, so a record without a Bandcamp page is looked at again weekly. */
 export const RELEASE_RECHECK_MS = 7 * DAY;
 /** Artists rarely move, so monthly. */
 export const ARTIST_RECHECK_MS = 30 * DAY;
+/**
+ * What a record's links were read for. Bumped when a new kind of link is read, so records looked
+ * up before it get asked once more instead of waiting out the week; 2 added Apple and Qobuz.
+ */
+export const LINKS_VERSION = 2;
 
-/** An album (or EP) page on a Bandcamp subdomain, preferred over anything else. */
+/** Only links MusicBrainz files as a download for sale: a streaming link is not a shop. */
+const PURCHASE = 'purchase for download';
+
+/** An album (or EP) page on a Bandcamp subdomain, whatever MusicBrainz filed it as. */
 export function bandcampAlbumUrl(urls: string[]): string | undefined {
   const album = urls.find((url) => /^https?:\/\/[a-z0-9-]+\.bandcamp\.com\/album\//i.test(url));
   return album && album.replace(/^http:/i, 'https:');
@@ -35,8 +44,25 @@ export function bandcampArtistUrl(urls: string[]): string | undefined {
   return undefined;
 }
 
+function purchaseUrl(linked: LinkedUrl[], host: RegExp): string | undefined {
+  const found = linked.find((link) => link.type === PURCHASE && host.test(link.url));
+  return found && found.url.replace(/^http:/i, 'https:');
+}
+
+/**
+ * The shops a record's links name. Qobuz is its store at qobuz.com; `open.qobuz.com` is its
+ * streaming player, which MusicBrainz sometimes files as a purchase.
+ */
+export function shopUrls(linked: LinkedUrl[]): Pick<Release, 'apple' | 'bandcamp' | 'qobuz'> {
+  return {
+    apple: purchaseUrl(linked, /^https?:\/\/(music|itunes)\.apple\.com\//i),
+    bandcamp: bandcampAlbumUrl(linked.map((link) => link.url)),
+    qobuz: purchaseUrl(linked, /^https?:\/\/(www\.)?qobuz\.com\//i),
+  };
+}
+
 export interface LinkLookups {
-  releaseUrls(releaseGroupMbid: string): Promise<string[]>;
+  releaseUrls(releaseGroupMbid: string): Promise<LinkedUrl[]>;
   artistUrls(artistMbid: string): Promise<string[]>;
 }
 
@@ -50,11 +76,15 @@ export interface WithLinks {
   artistBandcamp: Record<string, ArtistLink>;
 }
 
+function hasShop(release: Release): boolean {
+  return !!(release.bandcamp || release.apple || release.qobuz);
+}
+
 /**
- * Fills in Bandcamp links, carrying forward what the last refresh found so each record and artist
- * costs one request now and then rather than one a day. Only for records shown — owned ones are
- * hidden — and an artist is only looked up for a record with no page of its own. A failed lookup
- * leaves things unchecked for next time; links are never worth failing a refresh over.
+ * Fills in where to buy each record, carrying forward what the last refresh found so each record
+ * and artist costs one request now and then rather than one a day. Only for records shown — owned
+ * ones are hidden — and an artist is only looked up for a record with no shop of its own. A
+ * failed lookup leaves things unchecked for next time; links are never worth failing a refresh over.
  */
 export async function addLinks(
   releases: Release[],
@@ -72,24 +102,32 @@ export async function addLinks(
   const artistBandcamp: Record<string, ArtistLink> = Object.assign({}, previous.artistBandcamp || {});
   const out = releases.map((release) => {
     const old = before[release.id];
-    return old ? Object.assign({}, release, {bandcamp: old.bandcamp, linksCheckedAt: old.linksCheckedAt}) : release;
+    return old ? Object.assign({}, release, {
+      apple: old.apple,
+      bandcamp: old.bandcamp,
+      linksCheckedAt: old.linksCheckedAt,
+      linksVersion: old.linksVersion,
+      qobuz: old.qobuz,
+    }) : release;
   });
-  const due = out.filter((release) => isShown(release) && !release.bandcamp &&
-    (!release.linksCheckedAt || now - release.linksCheckedAt > RELEASE_RECHECK_MS));
+  // a Bandcamp page is the best there is, so a record with one is settled; any other is asked
+  // again weekly in case one has been added, and at once if it was read for fewer kinds of link
+  const due = out.filter((release) => isShown(release) && (release.linksVersion !== LINKS_VERSION ||
+    !release.bandcamp && (!release.linksCheckedAt || now - release.linksCheckedAt > RELEASE_RECHECK_MS)));
   let done = 0;
   for (const release of due) {
     if (onProgress) {
       onProgress(++done, due.length, 'links');
     }
     try {
-      release.bandcamp = bandcampAlbumUrl(await lookups.releaseUrls(release.id));
-      release.linksCheckedAt = now;
+      Object.assign(release, shopUrls(await lookups.releaseUrls(release.id)),
+        {linksCheckedAt: now, linksVersion: LINKS_VERSION});
     } catch (err) {
       // unchecked; next refresh asks again
     }
   }
   const artistMbids: string[] = [];
-  out.filter((release) => isShown(release) && !release.bandcamp).forEach((release) => {
+  out.filter((release) => isShown(release) && !hasShop(release)).forEach((release) => {
     release.artistIds.forEach((id) => {
       const artist = library.artists[id];
       const mbid = artist && parseMbid(artist.mbid);
@@ -113,16 +151,22 @@ export async function addLinks(
   return {artistBandcamp, releases: out};
 }
 
-export interface BandcampLink {
+export interface BuyLink {
   url: string;
-  /** Which page it is: the record's, the artist's, or a search for the record. */
-  kind: 'album' | 'artist' | 'search';
+  /** Which page it is: the record on Bandcamp, Apple or Qobuz, the artist's Bandcamp, or a search. */
+  kind: 'bandcamp' | 'apple' | 'qobuz' | 'artist' | 'search';
 }
 
-export function bandcampLink(release: Release, artistBandcamp: Record<string, ArtistLink> | undefined,
-                             library: Pick<LibraryState, 'artists'>): BandcampLink {
+export function buyLink(release: Release, artistBandcamp: Record<string, ArtistLink> | undefined,
+                        library: Pick<LibraryState, 'artists'>): BuyLink {
   if (release.bandcamp) {
-    return {kind: 'album', url: release.bandcamp};
+    return {kind: 'bandcamp', url: release.bandcamp};
+  }
+  if (release.apple) {
+    return {kind: 'apple', url: release.apple};
+  }
+  if (release.qobuz) {
+    return {kind: 'qobuz', url: release.qobuz};
   }
   const artists = release.artistIds.map((id) => library.artists[id]).filter(Boolean);
   for (const artist of artists) {

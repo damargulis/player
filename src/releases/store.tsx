@@ -26,8 +26,8 @@ export const WINDOW_DAYS = 60;
 export const REFRESH_INTERVAL_MS = 24 * 60 * 60 * 1000;
 /** Artists per search. 40 mbids keeps the url around 2KB. */
 export const BATCH_SIZE = 40;
-/** Pages per batch. A batch with more than 300 new records in two months is not a real one. */
-const MAX_PAGES = 3;
+/** Pages per batch, singles included. A batch with more than 500 in two months is not a real one. */
+const MAX_PAGES = 5;
 
 /**
  * Secondary types that are not a new record: a live recording, a hits package, a remix album,
@@ -36,7 +36,12 @@ const MAX_PAGES = 3;
  */
 export const EXCLUDED_TYPES = ['Live', 'Compilation', 'Remix', 'DJ-mix', 'Demo', 'Interview',
   'Audiobook', 'Spokenword', 'Audio drama', 'Field recording'];
-const PRIMARY_TYPES = ['Album', 'EP'];
+/** Singles are fetched but shown only when asked for, and never counted as new (`findUnseen`). */
+const PRIMARY_TYPES = ['Album', 'EP', 'Single'];
+
+export function isSingle(release: Release): boolean {
+  return release.type === 'Single';
+}
 
 export function loadCache(): ReleaseCache {
   try {
@@ -140,35 +145,46 @@ export interface Owned {
   mbids: Record<string, boolean>;
   /** Title keys of each artist's albums. */
   titles: Record<string, Record<string, boolean>>;
+  /** Title keys of each artist's tracks: a single is owned when its song is. */
+  tracks: Record<string, Record<string, boolean>>;
+}
+
+function addKeys(index: Record<string, Record<string, boolean>>, artistIds: string[], title: string): void {
+  artistIds.forEach((artistId) => {
+    const titles = index[artistId] = index[artistId] || {};
+    titleKeys(title).forEach((key) => {
+      titles[key] = true;
+    });
+  });
 }
 
 /** What the library already has, to leave out records you already own. */
-export function ownedIndex(library: Pick<LibraryState, 'albums'>): Owned {
-  const owned: Owned = {mbids: {}, titles: {}};
+export function ownedIndex(library: Pick<LibraryState, 'albums'> & Partial<Pick<LibraryState, 'tracks'>>): Owned {
+  const owned: Owned = {mbids: {}, titles: {}, tracks: {}};
+  Object.values(library.tracks || {}).forEach((track) => addKeys(owned.tracks, track.artistIds, track.name));
   Object.values(library.albums).forEach((album) => {
     if (album.mbid) {
       owned.mbids[album.mbid] = true;
     }
-    album.artistIds.forEach((artistId) => {
-      const titles = owned.titles[artistId] = owned.titles[artistId] || {};
-      titleKeys(album.name).forEach((key) => {
-        titles[key] = true;
-      });
-    });
+    addKeys(owned.titles, album.artistIds, album.name);
   });
   return owned;
 }
 
-/** By release-group id, or by title among the albums of an artist on it. */
+/**
+ * By release-group id, or by title among the albums of an artist on it — and for a single, among
+ * their tracks too, since a single is usually a song off the album you already have.
+ */
 export function isOwned(release: Release, owned: Owned): boolean {
   if (owned.mbids[release.id]) {
     return true;
   }
   const keys = titleKeys(release.title);
-  return release.artistIds.some((artistId) => {
-    const titles = owned.titles[artistId];
+  const indexes = isSingle(release) ? [owned.titles, owned.tracks] : [owned.titles];
+  return release.artistIds.some((artistId) => indexes.some((index) => {
+    const titles = index[artistId];
     return !!titles && keys.some((key) => titles[key]);
-  });
+  }));
 }
 
 /** What the page shows: still in the window and not already in the library, newest first. */
@@ -182,7 +198,8 @@ export function visibleReleases(cache: ReleaseCache, owned: Owned, now: Date = n
  * Which releases are new since the last refresh. Carries forward anything still unseen, so
  * nothing is lost when several refreshes pass between visits, and stays empty until a refresh
  * has got through once — on the first, every record in the window is technically new, and
- * flagging all of them is noise. Records already in the library are never new.
+ * flagging all of them is noise. Records already in the library are never new, and neither are
+ * singles: they are hidden unless asked for, and a count of things not on the page is a riddle.
  */
 export function findUnseen(previous: ReleaseCache, releases: Release[], owned: Owned): string[] {
   if (!previous.initialized) {
@@ -194,7 +211,7 @@ export function findUnseen(previous: ReleaseCache, releases: Release[], owned: O
   });
   const carried = previous.unseen || [];
   return releases
-    .filter((release) => !isOwned(release, owned) &&
+    .filter((release) => !isSingle(release) && !isOwned(release, owned) &&
       (!previousIds[release.id] || carried.indexOf(release.id) >= 0))
     .map((release) => release.id);
 }
@@ -236,7 +253,7 @@ let inFlight: Promise<ReleaseCache> | undefined;
  * unchanged when it is still fresh. One at a time: a second caller (the page and the background
  * asking at once) joins the refresh already running.
  */
-export function refreshReleases(library: Pick<LibraryState, 'artists' | 'albums'>,
+export function refreshReleases(library: Pick<LibraryState, 'artists' | 'albums' | 'tracks'>,
                                 options: RefreshOptions = {}): Promise<ReleaseCache> {
   if (!inFlight) {
     inFlight = runRefresh(library, options).then((cache) => {
@@ -262,7 +279,7 @@ async function searchBatch(search: Search, mbids: string[], since: string): Prom
   return groups;
 }
 
-async function runRefresh(library: Pick<LibraryState, 'artists' | 'albums'>,
+async function runRefresh(library: Pick<LibraryState, 'artists' | 'albums' | 'tracks'>,
                           options: RefreshOptions): Promise<ReleaseCache> {
   const cache = loadCache();
   if (!options.force && !isStale(cache)) {

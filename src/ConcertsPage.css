@@ -98,6 +98,9 @@
 .concert-main {
   flex: 1;
   min-width: 0;
+  /* a definite width, so a long one-line title cannot set the page's minimum width: with only
+     min-width, a 60-character single on New Releases pushed the whole scene off the window */
+  width: 0;
 }
 
 .concert-artists {
