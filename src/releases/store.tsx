@@ -1,4 +1,5 @@
 import {LibraryState} from '../redux/actionTypes';
+import {whileBusy} from '../activity';
 import {
   parseMbid,
   ReleaseGroupPage,
@@ -36,8 +37,13 @@ const MAX_PAGES = 5;
  */
 export const EXCLUDED_TYPES = ['Live', 'Compilation', 'Remix', 'DJ-mix', 'Demo', 'Interview',
   'Audiobook', 'Spokenword', 'Audio drama', 'Field recording'];
-/** Singles are fetched but shown only when asked for, and never counted as new (`findUnseen`). */
+/** Singles are fetched with everything else; the page shows them only when asked. */
 const PRIMARY_TYPES = ['Album', 'EP', 'Single'];
+/**
+ * Whether a new single counts toward the sidebar's count and the New filter, which then shows it
+ * even with singles hidden so the two numbers agree. On to start with; the switch if it gets noisy.
+ */
+export const SINGLES_COUNT_AS_NEW = true;
 
 export function isSingle(release: Release): boolean {
   return release.type === 'Single';
@@ -198,8 +204,8 @@ export function visibleReleases(cache: ReleaseCache, owned: Owned, now: Date = n
  * Which releases are new since the last refresh. Carries forward anything still unseen, so
  * nothing is lost when several refreshes pass between visits, and stays empty until a refresh
  * has got through once — on the first, every record in the window is technically new, and
- * flagging all of them is noise. Records already in the library are never new, and neither are
- * singles: they are hidden unless asked for, and a count of things not on the page is a riddle.
+ * flagging all of them is noise. Records already in the library are never new; singles are
+ * unless `SINGLES_COUNT_AS_NEW` is off.
  */
 export function findUnseen(previous: ReleaseCache, releases: Release[], owned: Owned): string[] {
   if (!previous.initialized) {
@@ -211,7 +217,7 @@ export function findUnseen(previous: ReleaseCache, releases: Release[], owned: O
   });
   const carried = previous.unseen || [];
   return releases
-    .filter((release) => !isSingle(release) && !isOwned(release, owned) &&
+    .filter((release) => (SINGLES_COUNT_AS_NEW || !isSingle(release)) && !isOwned(release, owned) &&
       (!previousIds[release.id] || carried.indexOf(release.id) >= 0))
     .map((release) => release.id);
 }
@@ -289,6 +295,12 @@ async function runRefresh(library: Pick<LibraryState, 'artists' | 'albums' | 'tr
   if (!options.force && !externalEffectsAllowed('releases')) {
     return cache;
   }
+  // the sidebar's "New Releases ⟳" from here: past this point it is really asking MusicBrainz
+  return whileBusy('releases', () => fetchReleases(library, options, cache));
+}
+
+async function fetchReleases(library: Pick<LibraryState, 'artists' | 'albums' | 'tracks'>,
+                             options: RefreshOptions, cache: ReleaseCache): Promise<ReleaseCache> {
   const now = options.now || new Date();
   const search = options.search || searchRecentReleaseGroups;
   const since = windowStart(now);

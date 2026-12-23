@@ -15,6 +15,7 @@ import {
 } from "./store";
 import {emptyCache} from "./types";
 import {localDayKey} from "../utils";
+import {isBusy, subscribeBusy} from "../activity";
 import {recentReleaseGroupsQuery} from "../extensions/musicbrainz/api";
 
 const NOW = new Date();
@@ -137,9 +138,9 @@ describe("findUnseen", () => {
     expect(findUnseen(previous, [r("1"), r("2"), r("3")], owned)).toEqual(["2", "3"]);
   });
 
-  it("never flags a single, which is hidden unless asked for", () => {
+  it("flags new singles too, while SINGLES_COUNT_AS_NEW is on", () => {
     const previous = {...emptyCache(), initialized: true};
-    expect(findUnseen(previous, [{...r("4"), type: "Single"}, r("5")], owned)).toEqual(["5"]);
+    expect(findUnseen(previous, [{...r("4"), type: "Single"}, r("5")], owned)).toEqual(["4", "5"]);
   });
 
   it("never flags a record already in the library", () => {
@@ -204,6 +205,24 @@ describe("refreshReleases", () => {
     expect(cache.releases).toEqual([kept]);
     expect(cache.error).toBeDefined();
     expect(cache.fetchedAt).toBeUndefined();
+  });
+
+  it("shows as busy while it asks MusicBrainz, and not when the cache is fresh", async () => {
+    const seen = [];
+    const stop = subscribeBusy(() => seen.push(isBusy("releases")));
+    let busyDuringSearch;
+    await refreshReleases(library, {force: true, links: NO_LINKS, search: async () => {
+      busyDuringSearch = isBusy("releases");
+      return {count: 0, groups: []};
+    }});
+    expect(busyDuringSearch).toBe(true);
+    expect(isBusy("releases")).toBe(false);
+    expect(seen).toEqual([true, false]);
+    seen.length = 0;
+    saveCache({...emptyCache(), fetchedAt: Date.now()});
+    await refreshReleases(library, {links: NO_LINKS, search: async () => ({count: 0, groups: []})});
+    expect(seen).toEqual([]);
+    stop();
   });
 
   it("does not refresh on its own under test or in a dev copy", async () => {

@@ -58,3 +58,7 @@ sidebar count through `alerts.tsx`; an open or hidden-but-mounted tab takes the 
 
 Development copies never run it (`externalEffectsAllowed('concerts')`).
 
+While a sweep is out the sidebar reads **Concerts ⟳** (`src/activity.tsx`, `whileBusy` around
+`sweep` only, so the cache checks before it never flash the mark), whichever of the tab or the
+background started it.
+

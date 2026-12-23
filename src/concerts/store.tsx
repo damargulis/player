@@ -1,4 +1,5 @@
 import {Artist, LibraryState} from '../redux/actionTypes';
+import {whileBusy} from '../activity';
 import {ConcertApiError, FetchedEvent, FetchedPerformer, sweep} from './api';
 import {DATA_DIR} from '../constants';
 import {externalEffectsAllowed} from '../devSafety';
@@ -375,7 +376,8 @@ async function runRefresh(
     return next;
   }
   try {
-    const result = await sweep(location, options.onProgress);
+    // the sidebar's "Concerts ⟳" for the sweep itself, not the cache checks before it
+    const result = await whileBusy('concerts', () => sweep(location, options.onProgress));
     const concerts = matchConcerts(result.events, artistsByName(artists));
     const next: ConcertCache = {
       concerts,

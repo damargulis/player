@@ -137,7 +137,7 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
           <button
             className={`concerts-chip ${this.state.singles ? 'on' : ''}`}
             onClick={() => this.setState({singles: !this.state.singles})}
-            title="Singles are left out unless this is on, and never counted as new"
+            title="Singles are left out unless this is on (New shows new ones either way)"
           >
             {`Singles · ${this.singleCount()}`}
           </button>
@@ -305,8 +305,9 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
   }
 
   private visible(): Release[] {
+    // New shows new singles even with singles hidden, so it agrees with the sidebar's count
     const releases = visibleReleases(this.state.cache, this.props.owned)
-      .filter((release) => this.state.singles || !isSingle(release));
+      .filter((release) => this.state.singles || this.state.filter === 'new' || !isSingle(release));
     if (this.state.filter === 'favorites') {
       return releases.filter((release) => this.isLoved(release));
     }

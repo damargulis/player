@@ -61,11 +61,13 @@ unchecked and never fails the refresh.
 ## Singles
 
 Singles are fetched with everything else but shown only with the **Singles** toggle (off by
-default — they outnumber albums and EPs several times over, and an album's run-up is usually three
-or four of them) and **never counted as new**, so the sidebar count only ever names things the
-page shows by default. A single is also owned when one of its artist's **tracks** has its title
-(trailing "(Radio Edit)" and the like ignored), since a single is usually a song off an album
-already in the library.
+default — they outnumber albums and EPs, 101 to 57 here, and an album's run-up is usually three or
+four of them). They **do** count as new, for now (`SINGLES_COUNT_AS_NEW`, the one switch if the
+count gets noisy — December brings a lot of Christmas singles), so the **New** filter shows new
+singles even with the toggle off; otherwise the sidebar would count records the page will not
+show. A single is also owned when one of its artist's **tracks** has its title (trailing
+"(Radio Edit)" and the like ignored), since a single is usually a song off an album already in
+the library.
 
 ## Failures
 
@@ -84,6 +86,10 @@ opened, `markSeen` clears them, the page's `highlighted` outlives that so the **
 working, **Favorites** keeps records by an artist with a favourited track (the concerts
 page's definition), and the count reaches the sidebar through `alerts.tsx`. Nothing is flagged until a
 refresh has got through once (`initialized`), since on the first every record is technically new.
+
+The sidebar shows **New Releases ⟳** while a refresh is actually asking MusicBrainz (and
+**Concerts ⟳** during a sweep) through `src/activity.tsx`. It is set inside the refresh, after the
+freshness and dev-copy checks, so a refresh that finds the cache fresh never flashes it.
 
 `background.tsx` checks 3 minutes after launch (a minute after concerts) and hourly, refreshing a
 day-old cache. A development copy never refreshes on its own (`externalEffectsAllowed('releases')`,

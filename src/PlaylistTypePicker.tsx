@@ -1,3 +1,4 @@
+import {isBusy, subscribeBusy} from './activity';
 import {subscribeUnseen, unseenCount} from './concerts/alerts';
 import * as releaseAlerts from './releases/alerts';
 import './PlaylistTypePicker.css';
@@ -11,6 +12,14 @@ interface PlaylistTypePickerProps {
 interface PlaylistTypePickerState {
   unseen: number;
   newReleases: number;
+  /** Whether each is checking for new things right now. */
+  concertsBusy: boolean;
+  releasesBusy: boolean;
+}
+
+/** "Concerts (3) ⟳": the count if there is one, and the mark while a check is out. */
+function label(name: string, count: number, busy: boolean): string {
+  return `${name}${count ? ` (${count})` : ''}${busy ? ' ⟳' : ''}`;
 }
 
 export default class PlaylistTypePicker
@@ -19,13 +28,19 @@ export default class PlaylistTypePicker
 
   constructor(props: PlaylistTypePickerProps) {
     super(props);
-    this.state = {newReleases: releaseAlerts.unseenCount(), unseen: unseenCount()};
+    this.state = {
+      concertsBusy: isBusy('concerts'),
+      newReleases: releaseAlerts.unseenCount(),
+      releasesBusy: isBusy('releases'),
+      unseen: unseenCount(),
+    };
   }
 
   public componentDidMount(): void {
     this.unsubscribe = [
       subscribeUnseen(() => this.setState({unseen: unseenCount()})),
       releaseAlerts.subscribeUnseen(() => this.setState({newReleases: releaseAlerts.unseenCount()})),
+      subscribeBusy(() => this.setState({concertsBusy: isBusy('concerts'), releasesBusy: isBusy('releases')})),
     ];
   }
 
@@ -44,11 +59,19 @@ export default class PlaylistTypePicker
           <option onClick={() => this.props.setType('new')} className="playlist-type-option">New Tracks</option>
           <option onClick={() => this.props.setType('stats')} className="playlist-type-option">Stats</option>
           <option onClick={() => this.props.setType('dj')} className="playlist-type-option">DJ</option>
-          <option onClick={() => this.props.setType('concerts')} className="playlist-type-option">
-            {this.state.unseen ? `Concerts (${this.state.unseen})` : 'Concerts'}
+          <option
+            onClick={() => this.props.setType('concerts')}
+            className="playlist-type-option"
+            title={this.state.concertsBusy ? 'Checking for new shows…' : undefined}
+          >
+            {label('Concerts', this.state.unseen, this.state.concertsBusy)}
           </option>
-          <option onClick={() => this.props.setType('releases')} className="playlist-type-option">
-            {this.state.newReleases ? `New Releases (${this.state.newReleases})` : 'New Releases'}
+          <option
+            onClick={() => this.props.setType('releases')}
+            className="playlist-type-option"
+            title={this.state.releasesBusy ? 'Checking MusicBrainz for new records…' : undefined}
+          >
+            {label('New Releases', this.state.newReleases, this.state.releasesBusy)}
           </option>
         </select>
       </div>
