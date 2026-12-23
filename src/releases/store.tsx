@@ -8,6 +8,7 @@ import {
 import {DATA_DIR} from '../constants';
 import {externalEffectsAllowed} from '../devSafety';
 import fs from 'fs';
+import {addLinks, LinkLookups} from './links';
 import {emptyCache, Release, ReleaseCache} from './types';
 import {localDayKey, nameKey} from '../utils';
 
@@ -220,8 +221,11 @@ export interface RefreshOptions {
   force?: boolean;
   /** The search; tests pass their own rather than waiting on the 1.1s pacing. */
   search?: Search;
+  /** The link lookups; tests pass their own, as for `search`. */
+  links?: LinkLookups;
   now?: Date;
-  onProgress?(batch: number, totalBatches: number): void;
+  /** `phase` is the search over artists, then Bandcamp lookups for what it found, then for artists. */
+  onProgress?(done: number, total: number, phase: 'search' | 'links' | 'artists'): void;
 }
 
 /** The refresh under way, if any; see refreshReleases. */
@@ -294,7 +298,7 @@ async function runRefresh(library: Pick<LibraryState, 'artists' | 'albums'>,
   const failed: string[][] = [];
   for (let i = 0; i < batches.length; i++) {
     if (options.onProgress) {
-      options.onProgress(i + 1, batches.length);
+      options.onProgress(i + 1, batches.length, 'search');
     }
     if (!(await check(batches[i]))) {
       failed.push(batches[i]);
@@ -327,8 +331,13 @@ async function runRefresh(library: Pick<LibraryState, 'artists' | 'albums'>,
       found[release.id] = release;
     }
   });
-  const releases = Object.values(found).sort((a, b) => b.date.localeCompare(a.date));
+  const owned = ownedIndex(library);
+  const linked = await addLinks(Object.values(found), cache, library, (release) => !isOwned(release, owned),
+    options.links, now.getTime(),
+    (done, total, phase) => options.onProgress && options.onProgress(done, total, phase));
+  const releases = linked.releases.sort((a, b) => b.date.localeCompare(a.date));
   const next: ReleaseCache = {
+    artistBandcamp: linked.artistBandcamp,
     error: unchecked.length
       ? `${unchecked.length} of ${batches.length} groups of artists could not be checked (MusicBrainz was busy); ` +
         'they will be tried again.'
@@ -338,7 +347,7 @@ async function runRefresh(library: Pick<LibraryState, 'artists' | 'albums'>,
     initialized: true,
     lastAttemptAt: attemptAt,
     releases,
-    unseen: findUnseen(cache, releases, ownedIndex(library)),
+    unseen: findUnseen(cache, releases, owned),
   };
   saveCache(next);
   return next;

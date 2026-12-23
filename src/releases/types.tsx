@@ -11,6 +11,16 @@ export interface Release {
   artistIds: string[];
   /** The whole credit as MusicBrainz writes it, e.g. "Kendrick Lamar & SZA". */
   credit: string;
+  /** The record's own Bandcamp page, when MusicBrainz links one. */
+  bandcamp?: string;
+  /** When its links were last looked up; one without a Bandcamp page is looked at again weekly. */
+  linksCheckedAt?: number;
+}
+
+/** An artist's Bandcamp page, or that they had none when last asked. */
+export interface ArtistLink {
+  url?: string;
+  checkedAt: number;
 }
 
 export interface ReleaseCache {
@@ -23,6 +33,8 @@ export interface ReleaseCache {
   /** Set when the last refresh failed in whole or in part, so the page can say why. */
   error?: string;
   releases: Release[];
+  /** Artists' Bandcamp pages by MusicBrainz artist id, for records without one of their own. */
+  artistBandcamp?: Record<string, ArtistLink>;
   /** Releases that have appeared since the listener last opened the page. */
   unseen: string[];
 }

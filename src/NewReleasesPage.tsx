@@ -3,6 +3,7 @@ import {setUnseenCount, subscribeRefreshed} from './releases/alerts';
 import {COVER_ART_BASE, musicBrainzUrl} from './extensions/musicbrainz/api';
 import {backgroundRefreshDue} from './releases/background';
 import './ConcertsPage.css';
+import {bandcampLink} from './releases/links';
 import {libraryMemo} from './redux/memo';
 import './NewReleasesPage.css';
 import React from 'react';
@@ -233,8 +234,24 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
           </div>
         </span>
         <span className="concert-plays">{plays ? `${plays.toLocaleString()} plays` : 'unplayed'}</span>
+        {this.renderBandcamp(release)}
         <button onClick={() => this.openUrl(musicBrainzUrl('release-group', release.id))}>MusicBrainz</button>
       </div>
+    );
+  }
+
+  private renderBandcamp(release: Release): JSX.Element {
+    const link = bandcampLink(release, this.state.cache.artistBandcamp, this.props.library);
+    const label = {album: 'Bandcamp', artist: 'Artist on Bandcamp', search: 'Search Bandcamp'}[link.kind];
+    const title = {
+      album: 'This record on Bandcamp',
+      artist: 'MusicBrainz links no Bandcamp page for this record yet; this is the artist’s',
+      search: 'MusicBrainz knows no Bandcamp page for this record or artist; this searches for it',
+    }[link.kind];
+    return (
+      <button className={`release-bandcamp ${link.kind}`} title={title} onClick={() => this.openUrl(link.url)}>
+        {label}
+      </button>
     );
   }
 
@@ -278,9 +295,10 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
     this.setState({loading: true, progress: undefined});
     const cache = await refreshReleases(this.props.library, {
       force,
-      onProgress: (batch, total) => {
+      onProgress: (done, total, phase) => {
         if (this.mounted) {
-          this.setState({progress: `Checking ${batch}/${total}…`});
+          const label = {artists: 'Artist links', links: 'Links', search: 'Checking'}[phase];
+          this.setState({progress: `${label} ${done}/${total}…`});
         }
       },
     });

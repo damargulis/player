@@ -248,6 +248,29 @@ export function searchRecentReleaseGroups(
   });
 }
 
+/**
+ * Every url linked from any release in a release group — store pages, streaming, Bandcamp.
+ * One request. Links sit on releases far more often than on the group itself.
+ */
+export function browseReleaseUrls(releaseGroupMbid: string): Promise<string[]> {
+  const url = `${API_BASE}/release?release-group=${releaseGroupMbid}&inc=url-rels&fmt=json&limit=100`;
+  return apiFetch(url).then((data: {releases?: Array<{relations?: UrlRelation[]}>}) => {
+    const relations = (data.releases || []).reduce((all, release) => all.concat(release.relations || []),
+      [] as UrlRelation[]);
+    return urlsOf(relations);
+  });
+}
+
+/** The urls an artist's page links to: official site, Bandcamp, socials. */
+export function lookupArtistUrls(mbid: string): Promise<string[]> {
+  return lookupArtist(mbid).then((lookup) => urlsOf(lookup.relations));
+}
+
+function urlsOf(relations?: UrlRelation[]): string[] {
+  return (relations || []).map((relation) => relation.url && relation.url.resource)
+    .filter((url): url is string => !!url);
+}
+
 export function lookupReleaseGroup(mbid: string): Promise<ReleaseGroupLookup> {
   // url-rels as well as genres: the relations are how the Wikipedia page is found without
   // guessing urls, and asking for both costs the same single request

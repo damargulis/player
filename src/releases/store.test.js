@@ -21,6 +21,9 @@ const NOW = new Date();
 /** A date `days` from today, as MusicBrainz writes one. Never hardcoded: see CLAUDE.md. */
 const day = (days) => localDayKey(new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + days));
 
+/** Link lookups that find nothing, so refresh tests never reach the network. */
+const NO_LINKS = {artistUrls: async () => [], releaseUrls: async () => []};
+
 const mbid = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 
 const group = (over) => ({
@@ -155,7 +158,7 @@ describe("refreshReleases", () => {
       }
       return {count: 0, groups: []};
     };
-    const cache = await refreshReleases(library, {force: true, search});
+    const cache = await refreshReleases(library, {force: true, links: NO_LINKS, search});
     expect(calls).toEqual([{count: BATCH_SIZE, offset: 0}, {count: BATCH_SIZE, offset: 2}, {count: 5, offset: 0}]);
     expect(cache.releases.map((r) => r.id).sort()).toEqual(["rg-a", "rg-b"]);
     expect(cache.fetchedAt).toBeDefined();
@@ -172,7 +175,7 @@ describe("refreshReleases", () => {
       }
       return {count: 1, groups: [group({id: "rg-new"})]};
     };
-    const cache = await refreshReleases(library, {force: true, search});
+    const cache = await refreshReleases(library, {force: true, links: NO_LINKS, search});
     expect(cache.releases.map((r) => r.id).sort()).toEqual(["rg-kept", "rg-new"]);
     expect(cache.unseen).toEqual(["rg-new"]);
     expect(cache.error).toMatch(/1 of 2/);
@@ -184,7 +187,7 @@ describe("refreshReleases", () => {
   it("changes nothing but the error when every batch fails", async () => {
     const kept = {artistIds: ["a1"], credit: "", date: day(-3), id: "rg-kept", title: "K", type: "Album"};
     saveCache({...emptyCache(), initialized: true, releases: [kept]});
-    const cache = await refreshReleases(library, {force: true, search: async () => { throw new Error("503"); }});
+    const cache = await refreshReleases(library, {force: true, links: NO_LINKS, search: async () => { throw new Error("503"); }});
     expect(cache.releases).toEqual([kept]);
     expect(cache.error).toBeDefined();
     expect(cache.fetchedAt).toBeUndefined();

@@ -16,3 +16,14 @@
   color: var(--text-faint);
   vertical-align: 1px;
 }
+
+.release-bandcamp {
+  white-space: nowrap;
+  /* the widest label, so the plays column lines up whichever kind of link a row has */
+  min-width: 11.5em;
+}
+
+/* a search is a guess, so it reads quieter than a real link */
+.release-bandcamp.search {
+  color: var(--text-faint);
+}

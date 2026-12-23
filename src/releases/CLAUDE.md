@@ -37,6 +37,20 @@ or by title among the albums of an artist on the credit, each side also compared
 trailing "(Deluxe)"/"[Bonus Tracks]". Checked at render too, so importing the album makes it
 disappear without a refresh.
 
+## Bandcamp links
+
+Each record gets a Bandcamp button (`links.tsx`): the record's own page when a release in its group
+links one (one `release?release-group=…&inc=url-rels` request), else the **artist's** page (their
+url-rels, looked up only for records with no page of their own — also where a pre-order of an
+announced record appears), else a Bandcamp search for artist + title, which is a plain link. The
+label says which, and a search is drawn quieter. Measured on the first real run over 57 records:
+19 album pages, 12 artist pages, 26 searches. Lookups are carried forward in `releases.json`
+(`Release.bandcamp`/`linksCheckedAt`, `artistBandcamp` by artist mbid) so they are not repeated
+daily: a record without a page is re-asked weekly (links get added after release), an artist
+monthly, and only for records shown, not owned ones. A failed lookup is left unchecked and never
+fails the refresh. The first refresh after this shipped costs ~100 extra requests; after that, a
+handful a day.
+
 ## Failures
 
 MusicBrainz 503s in bursts when busy, past `fetchWithRetry`'s four attempts — on the first real
