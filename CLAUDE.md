@@ -88,8 +88,7 @@ Two Electron processes plus an embedded HTTP server, communicating over IPC:
   other by id from both sides, and nothing but care keeps them in step; when they drifted, an
   artist saved without its id crashed the album and artist pages on every visit. `findProblems`
   reports dangling ids, one-sided memberships, duplicate ids in a list and keys that disagree
-  with ids; `repairLibrary` fixes them on **every load** (the Stats page's "Library health" says
-  what it did); `integrity.test.js` replays every kind of library action through the real reducer
+  with ids; `repairLibrary` fixes them on **every load** (and logs what it did to the console); `integrity.test.js` replays every kind of library action through the real reducer
   and checks after each; and in development a middleware checks after any action that changed
   the library and names the action that broke it. A new kind of reference belongs in its tables.
 - **Each page in MaxWindow's scene stack, and the header, sits in a `SceneBoundary`**, so a page

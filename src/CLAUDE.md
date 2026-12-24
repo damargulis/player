@@ -156,15 +156,17 @@ renderer produces no `error` event at all; that case is the watchdog's, in `publ
 Lossless (ALAC)**, which iTunes and Apple Music play happily — so a lossless rip looks fine
 everywhere except here. 68 tracks were ALAC, found by ear; they were converted to 256k AAC with
 ffmpeg's `aac_at` (Apple's encoder, tags and cover kept) at the same paths, and the originals moved
-to `~/Music/ALAC originals/`. Three things keep it from recurring:
+to `~/Music/ALAC originals/`. Two things keep it from recurring:
 - the `error` handler marks the track with `noteUnplayable`, so moving past it is **not a skip**
   (they used to collect skips for songs nobody heard), and **stops after 5 failures in a row**
   rather than racing through the queue;
 - **dropping files** probes `.m4a`/`.mp4` with `afinfo` (`library/codecs.tsx`) and asks before
-  importing anything unplayable, as it does for files in Downloads;
-- **Library health** on Stats lists unplayable tracks from a background scan after launch
-  (`library/playability.tsx`), cached by size and mtime in `codec-cache.json` — ~45s the first
-  time over this library, ~75ms after.
+  importing anything unplayable, as it does for files in Downloads.
+
+A Stats section, "Library health", used to list unplayable tracks from a background `afinfo` scan
+after launch, and what the load repair fixed; it was removed at the owner's request, and the scan
+with it since nothing else read it (`codec-cache.json` in `DATA_DIR` is left over from it). The
+load repair itself still runs and logs to the console.
 
 ## Previous, and the queue across restarts
 

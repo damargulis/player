@@ -3,7 +3,7 @@ import {DATA_DIR} from '../constants';
 import {ExtensionError, migrateLegacyErrors, withError, withSourceErrors} from '../extensions/errors';
 import fs from 'fs';
 import {mergeDuplicateGenres} from './genreMerge';
-import {noteLoadRepair, repairLibrary} from './integrity';
+import {repairLibrary} from './integrity';
 
 /**
  * Genre names that are plainly not genres.
@@ -157,7 +157,6 @@ export function loadLibrary(libraryFile: string): Promise<LibraryState> {
         const genres = mergeDuplicateGenres(loaded);
         const repair = repairLibrary(genres.library);
         const fixed = genres.merged ? {...repair.fixed, 'duplicate genres merged': genres.merged} : repair.fixed;
-        noteLoadRepair(fixed);
         if (Object.keys(fixed).length) {
           // tslint:disable-next-line no-console
           console.warn('Library repaired on load:', fixed);

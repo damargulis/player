@@ -30,7 +30,6 @@ import runLyricsExtension from './extensions/lyrics/main';
 import runMusicBrainzExtension from './extensions/musicbrainz/main';
 import MaxWindow from './MaxWindow';
 import MiniWindow from './MiniWindow';
-import {scanPlayability} from './library/playability';
 import {loadSavedPlayback, persistQueue, restorePlaylist} from './playlist/queueStore';
 import RandomAlbumPlaylist from './playlist/RandomAlbumPlaylist';
 import * as React from 'react';
@@ -108,7 +107,7 @@ type AppProps = DispatchProps & StateProps;
 const ERROR_NOTICE_MS = 6000;
 /** Unplayable tracks in a row before playback stops rather than skipping on. */
 const MAX_FAILURES_IN_A_ROW = 5;
-const PLAYABILITY_SCAN_DELAY = 20 * 1000;
+const DURATION_BACKFILL_DELAY = 20 * 1000;
 
 interface AppState {
   mini: boolean;
@@ -389,17 +388,15 @@ class App extends React.Component<AppProps, AppState> {
       }
       // only from here: before the restore there is nothing worth saving over the file
       this.stopQueuePersistence = persistQueue(reduxStore);
-      // which tracks cannot be played at all, for Stats' Library health; local only, cached by
-      // file, and late enough not to compete with the first paint
+      // lengths the import never read, filled from the decoder in one update, late enough not to
+      // compete with the first paint
       window.setTimeout(() => {
-        scanPlayability(Object.values(library.tracks));
-        // and lengths the import never read, filled from the decoder in one update
         backfillDurations(Object.values(reduxStore.getState().library.tracks)).then((tracks) => {
           if (Object.keys(tracks).length) {
             this.props.updateLibrary({tracks});
           }
         });
-      }, PLAYABILITY_SCAN_DELAY);
+      }, DURATION_BACKFILL_DELAY);
       // concerts once a day whether or not the tab is opened; new shows reach the sidebar count
       this.stopConcertRefresher = startConcertRefresher(() => reduxStore.getState().library);
       // and new records by your artists, the same way, into the sidebar's New Releases count

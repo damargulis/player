@@ -119,7 +119,7 @@ export function findProblems(library: LibraryState): Problem[] {
 
 export interface Repair {
   library: LibraryState;
-  /** What was fixed, by kind, for the console and the Stats page. */
+  /** What was fixed, by kind, for the console. */
   fixed: Record<string, number>;
 }
 
@@ -213,15 +213,4 @@ export function repairLibrary(library: LibraryState): Repair {
       tracks: tables.tracks as Record<string, Track>,
     },
   };
-}
-
-/** What the last load repaired, for the Stats page; empty when the library loaded clean. */
-let lastLoadRepair: Record<string, number> = {};
-
-export function noteLoadRepair(fixed: Record<string, number>): void {
-  lastLoadRepair = fixed;
-}
-
-export function loadRepair(): Record<string, number> {
-  return lastLoadRepair;
 }
