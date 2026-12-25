@@ -18,7 +18,6 @@ import DJPlaylist, {DJ_ACTOR} from '../playlist/DJPlaylist';
 import {getMemoryStore, MCP_MEMORY_TOOL} from './memory';
 import {DJ_NAME, OWNER} from './owner';
 import {Reaction} from '../reactions';
-import {recordRefill} from './refillLog';
 import {getAlbumById, getTrackById} from '../redux/selectors';
 import {recordAlbumSkip, recordRemovals} from '../skips';
 import store, {RootState} from '../redux/store';
@@ -490,10 +489,33 @@ class DJSession {
     this.emit();
     while (this.pending.length) {
       const next = this.pending.shift() as {text: string; automatic: boolean; speaker?: string};
+      if (next.automatic) {
+        // Counted now, as it is sent, not when it was queued. A track change during the DJ's own
+        // turn queues this behind that turn, and the turn is often the one filling the queue —
+        // which is how the DJ was told "Only 2 track(s) left" with 15 queued. Dropped if the
+        // queue is no longer low.
+        const text = this.refillText();
+        if (text) {
+          await this.runTurn(text, true, next.speaker);
+        }
+        continue;
+      }
       await this.runTurn(next.text, next.automatic, next.speaker);
     }
     this.busy = false;
     this.emit();
+  }
+
+  /** The low-queue notice for the queue as it stands, or undefined if it is no longer low. */
+  private refillText(): string | undefined {
+    const playlist = store.getState().currentlyPlaying.playlist;
+    if (!(playlist instanceof DJPlaylist)) {
+      return undefined;
+    }
+    const remaining = playlist.getUpcoming().length;
+    return remaining <= LOW_WATER_MARK
+      ? `Only ${remaining} track(s) left in the queue. Add more in the same spirit.`
+      : undefined;
   }
 
   private buildUserText(text: string, automatic: boolean, speaker?: string): string {
@@ -716,11 +738,9 @@ class DJSession {
     }
     const remaining = playlist.getUpcoming().length;
     if (remaining <= LOW_WATER_MARK && !this.pending.some((p) => p.automatic)) {
-      // Records what was actually true here; the DJ has twice reported this firing on a queue
-      // it had just filled, and the cause is not yet known. See dj/refillLog.tsx.
-      recordRefill(playlist, remaining, currentId);
       this.refillRequestedAt = currentId;
-      this.enqueue(`Only ${remaining} track(s) left in the queue. Add more in the same spirit.`, true);
+      // the wording, with the count as it is by then, is written when it is sent (drain)
+      this.enqueue('', true);
     }
   }
 
