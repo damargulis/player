@@ -10,6 +10,8 @@ interface OwnProps<T> {
   items: T[];
   name: string;
   goToItem(itemId: string): void;
+  /** Anything to show beside one item's name, before the comma — e.g. that artist's 🎟️. */
+  after?(item: T): React.ReactNode;
 }
 
 type LinksProps<T> = OwnProps<T>;
@@ -28,6 +30,7 @@ export default class Links<T extends Linkable> extends React.Component<LinksProp
                 <span className="link" onClick={() => this.props.goToItem(item.id)}>
                   {item.name}
                 </span>
+                {this.props.after && this.props.after(item)}
                 {index !== this.props.items.length - 1 ? ', ' : ''}
               </span>
             );

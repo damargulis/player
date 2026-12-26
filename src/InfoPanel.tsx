@@ -48,8 +48,14 @@ class InfoPanel extends React.Component<InfoPanelProps> {
             <Links items={tracks} goToItem={this.props.goToTrack} name="Track Name" />
           </div>
           <div className="track-label" id="author">
-            <Links items={this.props.artists} goToItem={this.props.goToArtist} name="Artists" />
-            <ConcertBadge artistIds={this.props.artists.map((artist) => artist.id)} />
+            {/* a 🎟️ beside each artist with a show of their own, not one after the whole credit:
+                a single badge for any of them sat after "Rostam" for Hamilton Leithauser's show */}
+            <Links
+              items={this.props.artists}
+              goToItem={this.props.goToArtist}
+              name="Artists"
+              after={(artist) => <ConcertBadge artistIds={[artist.id]} />}
+            />
           </div>
           <div className="track-label" id="album">
             <Links items={this.props.albums} goToItem={this.props.goToAlbum} name="Albums" />

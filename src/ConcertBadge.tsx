@@ -13,7 +13,9 @@ interface OwnProps {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /**
- * A ticket next to the now-playing artist when they have a show coming up nearby.
+ * A ticket next to the now-playing artist when they have a show coming up nearby. One per artist,
+ * placed after that artist's name (`InfoPanel` passes it to `Links`), so on a shared credit it
+ * marks the one who is actually playing.
  *
  * Lives in `InfoPanel`, which both the full header and the 240x120 mini player render, so one
  * badge covers both. Renders nothing when there is no show, which is the common case — this
