@@ -109,6 +109,10 @@ per-track, Wikipedia and MusicBrainz per album and artist, plus a MusicBrainz ro
 
 ## Errors: facts about the entity, and who stands behind them
 
+The Stats page's **Free of errors and warnings** shows the share of albums and artists with no
+error at all, then the share free of each kind — higher is better, like the coverage table, and
+rounded **down** so 100% only ever means nothing is flagged.
+
 `entity.errors` is a list of **gaps**, not failures, and each kind is kept honest a different way:
 
 - **`ALBUM_ART` / `PIC` are derived** from whether the file is set — every writer and `loadLibrary`

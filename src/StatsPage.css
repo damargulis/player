@@ -396,3 +396,10 @@
 .backupWarn td {
   color: var(--warning, #d29922);
 }
+
+/* each kind sits under its total, quieter */
+.errorKind .coverageName {
+  padding-left: 14px;
+  font-weight: 400;
+  opacity: 0.8;
+}

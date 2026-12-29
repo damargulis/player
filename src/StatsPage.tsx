@@ -1,5 +1,6 @@
 import {Album, Artist, Genre, Track} from './redux/actionTypes';
 import {loadState} from './backup/cloudBackup';
+import {ExtensionError} from './extensions/errors';
 import * as log from './eventLog';
 import {loadMusicState} from './backup/musicBackup';
 import * as React from 'react';
@@ -108,6 +109,19 @@ function formatDuration(ms: number): string {
   return `${hours}h ${mins}m`;
 }
 
+/** Short names for the extension errors, for the Stats page's breakdown. */
+const ERROR_LABELS: Record<string, string> = {
+  [ExtensionError.ALBUM_ART]: 'No album art',
+  [ExtensionError.GENRE]: 'No genres',
+  [ExtensionError.LOOKUP]: 'Lookup failed',
+  [ExtensionError.NO_MATCH]: 'No match',
+  [ExtensionError.PARSER]: 'Parser error',
+  [ExtensionError.PIC]: 'No picture',
+  [ExtensionError.TRACK]: 'Track count differs',
+  [ExtensionError.TRACKLIST]: 'Unreadable tracklist',
+  [ExtensionError.YEAR]: 'No year',
+};
+
 class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
 
   constructor(props: StatsPageProps) {
@@ -204,7 +218,63 @@ class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
             follow the range chips now, which is where everything derived from listening
             belongs — a visible range selector that some charts ignored was worse than none. */}
         {this.renderCoverage()}
+        {this.renderErrors()}
         {this.renderBackups()}
+      </div>
+    );
+  }
+
+  /**
+   * How much of the library is free of extension errors (`entity.errors`), and of each kind.
+   * Higher is better, like coverage above it: 100% means nothing is flagged. The totals alone hide
+   * which problem it is — on this library 722 of the 904 flagged albums are a track count that
+   * disagrees with the sources — so each total is broken down beneath it.
+   */
+  private renderErrors(): JSX.Element {
+    const sections: Array<[string, Array<Album | Artist>]> = [
+      ['Albums', Object.values(this.props.albums)],
+      ['Artists', Object.values(this.props.artists)],
+    ];
+    const row = (key: string, label: string, clean: number, total: number, count: string, kind: boolean) => (
+      <tr key={key} className={kind ? 'errorKind' : undefined}>
+        <td className="coverageName">{label}</td>
+        <td className="coverageBarCell">
+          <div className="coverageBar">
+            <div className="coverageBarFill" style={{width: `${total ? (clean / total) * 100 : 100}%`}} />
+          </div>
+        </td>
+        <td className="coverageCount">{count}</td>
+        <td className="coveragePercent">{total ? Math.floor((clean / total) * 100) : 100}%</td>
+      </tr>
+    );
+    return (
+      <div className="statsCoverage">
+        <h3>Free of errors and warnings</h3>
+        <table className="coverageTable">
+          <tbody>
+            {sections.map(([label, items]) => {
+              const total = items.length;
+              const flagged = items.filter((item) => item.errors && item.errors.length).length;
+              const byKind: Record<string, number> = {};
+              items.forEach((item) => (item.errors || []).forEach((error) => {
+                byKind[error] = (byKind[error] || 0) + 1;
+              }));
+              const kinds = Object.keys(byKind).sort((a, b) => byKind[b] - byKind[a]);
+              return (
+                <React.Fragment key={label}>
+                  {row(label, label, total - flagged, total,
+                    `${(total - flagged).toLocaleString()} / ${total.toLocaleString()} clean`, false)}
+                  {kinds.map((kind) => row(`${label}-${kind}`, ERROR_LABELS[kind] || kind, total - byKind[kind],
+                    total, `${byKind[kind].toLocaleString()} affected`, true))}
+                </React.Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+        <div className="coverageNote">
+          Each kind is the share without that problem. One album or artist can have several, so
+          the kinds do not add up to the total.
+        </div>
       </div>
     );
   }
