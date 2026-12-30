@@ -11,8 +11,9 @@ import {DiscoverItem, WidgetDefinition, WidgetSettings} from '../types';
  * is read from Pitchfork's own BNM list page instead, whose JSON-LD `ItemList` is the review urls,
  * newest first.
  *
- * Scores: the same `musicRating` carries the score (`parseReviewPage` returns it), but Pitchfork
- * blurs it for readers who are not signed in, so it is deliberately not put on the items.
+ * Scores come from the same `musicRating`. They were left off at first on a misreading — the page
+ * has a `blurred` style for the score circle, seen before it finished loading — but the page marks
+ * the review free to read (`"isPaywalled": false`) and the score shows to anyone.
  */
 
 const FEED = 'https://pitchfork.com/feed/feed-album-reviews/rss';
@@ -165,6 +166,7 @@ export function toItem(url: string, review: PitchforkReview, entry?: FeedEntry):
     date: review.date || (entry ? entry.date : undefined),
     id: url,
     image: (entry && entry.image) || review.image,
+    score: review.score,
     title,
     url,
   };

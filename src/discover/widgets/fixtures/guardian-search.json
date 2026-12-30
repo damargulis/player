@@ -1,113 +1,366 @@
 {
-  "response": {
-    "status": "ok",
-    "userTier": "developer",
-    "total": 5,
-    "startIndex": 1,
-    "pageSize": 5,
-    "currentPage": 1,
-    "pages": 1,
-    "orderBy": "newest",
-    "results": [
-      {
-        "id": "music/2025/oct/03/taylor-swift-the-life-of-a-showgirl-review",
-        "type": "article",
-        "sectionId": "music",
-        "sectionName": "Music",
-        "webPublicationDate": "2025-10-03T07:00:12Z",
-        "webTitle": "Taylor Swift: The Life of a Showgirl review – a glossy, ambivalent pop record",
-        "webUrl": "https://www.theguardian.com/music/2025/oct/03/taylor-swift-the-life-of-a-showgirl-review",
-        "apiUrl": "https://content.guardianapis.com/music/2025/oct/03/taylor-swift-the-life-of-a-showgirl-review",
-        "fields": {
-          "headline": "Taylor Swift: The Life of a Showgirl review – a glossy, ambivalent pop record",
-          "trailText": "<p>The superstar’s 12th album is <strong>slick</strong> &amp; knowing</p>",
-          "byline": "Alexis Petridis",
-          "starRating": "3",
-          "thumbnail": "https://media.guim.co.uk/taylor-swift-the-life-of-a-showgirl-review/500.jpg"
-        },
-        "isHosted": false,
-        "pillarId": "pillar/arts",
-        "pillarName": "Arts"
-      },
-      {
-        "id": "music/2025/sep/26/wolf-alice-the-clearing-review",
-        "type": "article",
-        "sectionId": "music",
-        "sectionName": "Music",
-        "webPublicationDate": "2025-09-26T08:00:00Z",
-        "webTitle": "Wolf Alice: The Clearing review | Alexis Petridis's album of the week",
-        "webUrl": "https://www.theguardian.com/music/2025/sep/26/wolf-alice-the-clearing-review",
-        "apiUrl": "https://content.guardianapis.com/music/2025/sep/26/wolf-alice-the-clearing-review",
-        "fields": {
-          "headline": "Wolf Alice: The Clearing review | Alexis Petridis's album of the week",
-          "trailText": "A band that keeps reinventing itself",
-          "byline": "Alexis Petridis",
-          "starRating": "4",
-          "thumbnail": "https://media.guim.co.uk/wolf-alice-the-clearing-review/500.jpg"
-        },
-        "isHosted": false,
-        "pillarId": "pillar/arts",
-        "pillarName": "Arts"
-      },
-      {
-        "id": "music/2025/sep/19/blood-orange-essex-honey-review",
-        "type": "article",
-        "sectionId": "music",
-        "sectionName": "Music",
-        "webPublicationDate": "2025-09-19T09:00:00Z",
-        "webTitle": "Blood Orange – Essex Honey review",
-        "webUrl": "https://www.theguardian.com/music/2025/sep/19/blood-orange-essex-honey-review",
-        "apiUrl": "https://content.guardianapis.com/music/2025/sep/19/blood-orange-essex-honey-review",
-        "fields": {
-          "headline": "Blood Orange – Essex Honey review",
-          "trailText": "<p>Dev Hynes’s most personal record</p>",
-          "byline": "Ben Beaumont-Thomas",
-          "starRating": "5",
-          "thumbnail": "https://media.guim.co.uk/blood-orange-essex-honey-review/500.jpg"
-        },
-        "isHosted": false,
-        "pillarId": "pillar/arts",
-        "pillarName": "Arts"
-      },
-      {
-        "id": "music/2025/sep/12/folk-roundup",
-        "type": "article",
-        "sectionId": "music",
-        "sectionName": "Music",
-        "webPublicationDate": "2025-09-12T10:00:00Z",
-        "webTitle": "The month's best folk albums",
-        "webUrl": "https://www.theguardian.com/music/2025/sep/12/folk-roundup",
-        "apiUrl": "https://content.guardianapis.com/music/2025/sep/12/folk-roundup",
-        "fields": {
-          "headline": "The month's best folk albums",
-          "trailText": "Roundup",
-          "byline": "Jude Rogers",
-          "thumbnail": "https://media.guim.co.uk/folk-roundup/500.jpg"
-        },
-        "isHosted": false,
-        "pillarId": "pillar/arts",
-        "pillarName": "Arts"
-      },
-      {
-        "id": "music/2025/sep/05/mahler-symphony-5-review",
-        "type": "article",
-        "sectionId": "music",
-        "sectionName": "Music",
-        "webPublicationDate": "2025-09-05T11:00:00Z",
-        "webTitle": "Mahler: Symphony No 5 review – Berlin Phil, Petrenko",
-        "webUrl": "https://www.theguardian.com/music/2025/sep/05/mahler-symphony-5-review",
-        "apiUrl": "https://content.guardianapis.com/music/2025/sep/05/mahler-symphony-5-review",
-        "fields": {
-          "headline": "Mahler: Symphony No 5 review – Berlin Phil, Petrenko",
-          "trailText": "Lucid and fierce",
-          "byline": "Andrew Clements",
-          "starRating": "4",
-          "thumbnail": "https://media.guim.co.uk/mahler-symphony-5-review/500.jpg"
-        },
-        "isHosted": false,
-        "pillarId": "pillar/arts",
-        "pillarName": "Arts"
-      }
+ "response": {
+  "status": "ok",
+  "total": 24086,
+  "results": [
+   {
+    "id": "music/2026/dec/12/five-classical-cds-we-missed",
+    "webPublicationDate": "2026-12-12T05:00:25Z",
+    "webTitle": "Five we missed: A circumcision mass, a toy piano and a can of worms",
+    "webUrl": "https://www.theguardian.com/music/2026/dec/12/five-classical-cds-we-missed",
+    "fields": {
+     "headline": "Five we missed: A circumcision mass, a toy piano and a can of worms",
+     "trailText": "With space to review only two new releases each week, there are many great recordings that we can’t cover. Here are five of the best of 2026 that we would have love to have had space for",
+     "byline": "Clive Paget",
+     "thumbnail": "https://media.guim.co.uk/860baa717c6de49f9dbcbca324ed5dc4896fc8c3/481_0_5570_4456/500.jpg"
+    },
+    "tags": [
+     {
+      "id": "music/classical-music-and-opera",
+      "type": "keyword",
+      "webTitle": "Classical music"
+     },
+     {
+      "id": "music/series/best-music-of-2026",
+      "type": "series",
+      "webTitle": "Best music of 2026"
+     },
+     {
+      "id": "culture/series/2026-in-culture",
+      "type": "series",
+      "webTitle": "2026 in culture"
+     },
+     {
+      "id": "culture/culture",
+      "type": "keyword",
+      "webTitle": "Culture"
+     },
+     {
+      "id": "music/music",
+      "type": "keyword",
+      "webTitle": "Music"
+     }
     ]
-  }
+   },
+   {
+    "id": "music/2026/dec/10/from-the-sublime-to-the-meticulous-the-year-in-classical-recordings",
+    "webPublicationDate": "2026-12-10T15:22:20Z",
+    "webTitle": "From the sublime to the meticulous: the year in classical recordings ",
+    "webUrl": "https://www.theguardian.com/music/2026/dec/10/from-the-sublime-to-the-meticulous-the-year-in-classical-recordings",
+    "fields": {
+     "headline": "From the sublime to the meticulous: the year in classical recordings ",
+     "trailText": "There was an excess of Mahler, a dearth of opera, plenty of Reich but little Britten – and when it came to fresh takes, indies punched above their weight",
+     "byline": "Clive Paget",
+     "thumbnail": "https://media.guim.co.uk/66faa3c7c5791d29ddbe6adad8aff480f3363982/0_680_4000_3200/500.jpg"
+    },
+    "tags": [
+     {
+      "id": "music/classical-music-and-opera",
+      "type": "keyword",
+      "webTitle": "Classical music"
+     },
+     {
+      "id": "culture/culture",
+      "type": "keyword",
+      "webTitle": "Culture"
+     },
+     {
+      "id": "music/music",
+      "type": "keyword",
+      "webTitle": "Music"
+     },
+     {
+      "id": "culture/series/2026-in-culture",
+      "type": "series",
+      "webTitle": "2026 in culture"
+     },
+     {
+      "id": "music/opera",
+      "type": "keyword",
+      "webTitle": "Opera"
+     }
+    ]
+   },
+   {
+    "id": "music/2026/dec/06/mozart-the-complete-wind-concertos-album-review-gli-angeli-geneve-stephan-macleod",
+    "webPublicationDate": "2026-12-06T08:00:49Z",
+    "webTitle": "Mozart: The Complete Wind Concertos album review – recordings that ooze authenticity and fizz with bonhomie",
+    "webUrl": "https://www.theguardian.com/music/2026/dec/06/mozart-the-complete-wind-concertos-album-review-gli-angeli-geneve-stephan-macleod",
+    "fields": {
+     "headline": "Mozart: The Complete Wind Concertos album review – recordings that ooze authenticity and fizz with bonhomie",
+     "trailText": "The Swiss ensemble’s historically informed performances are among the best in a crowded field, with characterful soloists, and the sprightly Gran Partita packs a sonorous punch",
+     "byline": "Clive Paget",
+     "starRating": "4",
+     "thumbnail": "https://media.guim.co.uk/2a591efba0bb10217e20dd0fefc1d9197fc4f3e8/636_408_4982_3986/500.jpg"
+    },
+    "tags": [
+     {
+      "id": "music/classical-music-and-opera",
+      "type": "keyword",
+      "webTitle": "Classical music"
+     },
+     {
+      "id": "music/music",
+      "type": "keyword",
+      "webTitle": "Music"
+     },
+     {
+      "id": "culture/culture",
+      "type": "keyword",
+      "webTitle": "Culture"
+     }
+    ]
+   },
+   {
+    "id": "music/2026/dec/04/shuteen-erdenebaatar-bright-folk-months-best-jazz-album",
+    "webPublicationDate": "2026-12-04T09:00:40Z",
+    "webTitle": "The month’s best jazz album: Mongolia finds its first great jazz piano star in Shuteen Erdenebaatar",
+    "webUrl": "https://www.theguardian.com/music/2026/dec/04/shuteen-erdenebaatar-bright-folk-months-best-jazz-album",
+    "fields": {
+     "headline": "The month’s best jazz album: Mongolia finds its first great jazz piano star in Shuteen Erdenebaatar",
+     "trailText": "On her strikingly warm and inviting second album, the 28-year-old pianist-composer tells freewheeling stories with her instrument and strikes a convivial, communal note",
+     "byline": "John Fordham",
+     "starRating": "4",
+     "thumbnail": "https://media.guim.co.uk/0a7d61da8ffe6f2a20fdbb605e8486cbce99439e/239_0_2500_2000/500.jpg"
+    },
+    "tags": [
+     {
+      "id": "music/series/jazz-album-of-the-month",
+      "type": "series",
+      "webTitle": "Jazz album of the month"
+     },
+     {
+      "id": "music/music",
+      "type": "keyword",
+      "webTitle": "Music"
+     },
+     {
+      "id": "culture/culture",
+      "type": "keyword",
+      "webTitle": "Culture"
+     },
+     {
+      "id": "music/jazz",
+      "type": "keyword",
+      "webTitle": "Jazz"
+     },
+     {
+      "id": "world/mongolia",
+      "type": "keyword",
+      "webTitle": "Mongolia"
+     }
+    ]
+   },
+   {
+    "id": "music/2026/dec/04/king-gizzard-and-the-lizard-wizard-entropy-review",
+    "webPublicationDate": "2026-12-04T08:30:39Z",
+    "webTitle": "King Gizzard and the Lizard Wizard are famously versatile – but they stumble on this foray into rave",
+    "webUrl": "https://www.theguardian.com/music/2026/dec/04/king-gizzard-and-the-lizard-wizard-entropy-review",
+    "fields": {
+     "headline": "King Gizzard and the Lizard Wizard are famously versatile – but they stumble on this foray into rave",
+     "trailText": "The Australian six-piece have reinvented from psych to thrash, microtonal rock to jazz. Now, on their 29th album – and second this year – Gizz may have reached their limit",
+     "byline": "Katie Hawthorne",
+     "starRating": "2",
+     "thumbnail": "https://media.guim.co.uk/5e198e87fc6cce32c171dcf1644d6825830c5ab8/468_0_7154_5724/500.jpg"
+    },
+    "tags": [
+     {
+      "id": "music/king-gizzard-and-the-lizard-wizard",
+      "type": "keyword",
+      "webTitle": "King Gizzard and the Lizard Wizard"
+     },
+     {
+      "id": "music/music",
+      "type": "keyword",
+      "webTitle": "Music"
+     },
+     {
+      "id": "culture/culture",
+      "type": "keyword",
+      "webTitle": "Culture"
+     },
+     {
+      "id": "music/dance-music",
+      "type": "keyword",
+      "webTitle": "Dance music"
+     },
+     {
+      "id": "music/electronicmusic",
+      "type": "keyword",
+      "webTitle": "Electronic music"
+     }
+    ]
+   },
+   {
+    "id": "music/2026/dec/04/slayyyter-worst-man-in-america-review",
+    "webPublicationDate": "2026-12-04T00:00:29Z",
+    "webTitle": "Slayyyter: Worst Man in America review – 2026’s big breakout star transcends her trademark trash-pop",
+    "webUrl": "https://www.theguardian.com/music/2026/dec/04/slayyyter-worst-man-in-america-review",
+    "fields": {
+     "headline": "Slayyyter: Worst Man in America review – 2026’s big breakout star transcends her trademark trash-pop",
+     "trailText": "After years in pop’s dumper, Slayyyter finally broke through with the frenzied, furious Worst Girl in America. This great ‘brother’ album finds a target for her rage – and suggests she has real staying power",
+     "byline": "Alexis Petridis",
+     "starRating": "4",
+     "thumbnail": "https://media.guim.co.uk/f61863e0e105b4548e55eeb8e8582ba85dbf5158/1946_1516_1564_1251/500.jpg"
+    },
+    "tags": [
+     {
+      "id": "music/series/alexis-petridis-album-of-the-week",
+      "type": "series",
+      "webTitle": "Alexis Petridis's album of the week"
+     },
+     {
+      "id": "music/music",
+      "type": "keyword",
+      "webTitle": "Music"
+     },
+     {
+      "id": "culture/culture",
+      "type": "keyword",
+      "webTitle": "Culture"
+     },
+     {
+      "id": "music/popandrock",
+      "type": "keyword",
+      "webTitle": "Pop and rock"
+     }
+    ]
+   },
+   {
+    "id": "music/2026/dec/03/cross-roads-album-review-federico-colli",
+    "webPublicationDate": "2026-12-03T14:00:18Z",
+    "webTitle": "Cross Roads album review – delightful, and even surprising, transcriptions via a Russian filter",
+    "webUrl": "https://www.theguardian.com/music/2026/dec/03/cross-roads-album-review-federico-colli",
+    "fields": {
+     "headline": "Cross Roads album review – delightful, and even surprising, transcriptions via a Russian filter",
+     "trailText": "Tatyana Nikolayeva’s reimagining of Peter and the Wolf is the standout surprise in this collection of reimagined music that also includes fun, finger-shredding moments from Peer Gynt",
+     "byline": "Clive Paget",
+     "starRating": "4",
+     "thumbnail": "https://media.guim.co.uk/ae83da243b3a06bdd0d43db225e2dc96aa7aaf42/560_0_5600_4480/500.jpg"
+    },
+    "tags": [
+     {
+      "id": "music/classical-music-and-opera",
+      "type": "keyword",
+      "webTitle": "Classical music"
+     },
+     {
+      "id": "music/music",
+      "type": "keyword",
+      "webTitle": "Music"
+     },
+     {
+      "id": "culture/culture",
+      "type": "keyword",
+      "webTitle": "Culture"
+     }
+    ]
+   },
+   {
+    "id": "music/2026/nov/30/felix-mendelssohn-a-midsummer-nights-dream-etc-album-review-maxim-emelyanychev",
+    "webPublicationDate": "2026-11-30T08:00:32Z",
+    "webTitle": "Felix Mendelssohn: A Midsummer Night’s Dream etc album review – conjuring magic from the familiar",
+    "webUrl": "https://www.theguardian.com/music/2026/nov/30/felix-mendelssohn-a-midsummer-nights-dream-etc-album-review-maxim-emelyanychev",
+    "fields": {
+     "headline": "Felix Mendelssohn: A Midsummer Night’s Dream etc album review – conjuring magic from the familiar",
+     "trailText": "Maxim Emelyanychev leads historically informed performances, from the atmospheric Hebrides Overture to the sparkling incidental music for Shakespeare’s comedy",
+     "byline": "Erica Jeal",
+     "starRating": "4",
+     "thumbnail": "https://media.guim.co.uk/b3e072a22e876319f28df272ae10d640b5fb5f2d/602_0_7920_6336/500.jpg"
+    },
+    "tags": [
+     {
+      "id": "music/classical-music-and-opera",
+      "type": "keyword",
+      "webTitle": "Classical music"
+     },
+     {
+      "id": "culture/culture",
+      "type": "keyword",
+      "webTitle": "Culture"
+     },
+     {
+      "id": "music/music",
+      "type": "keyword",
+      "webTitle": "Music"
+     },
+     {
+      "id": "music/scottish-chamber-orchestra",
+      "type": "keyword",
+      "webTitle": "Scottish Chamber Orchestra"
+     }
+    ]
+   },
+   {
+    "id": "culture/2026/nov/27/factory-floor-one-trip-review",
+    "webPublicationDate": "2026-11-27T09:00:01Z",
+    "webTitle": "Pummelling electronic trio Factory Floor’s first album in a decade shows signs of mellowing – but is it all a feint?",
+    "webUrl": "https://www.theguardian.com/culture/2026/nov/27/factory-floor-one-trip-review",
+    "fields": {
+     "headline": "Pummelling electronic trio Factory Floor’s first album in a decade shows signs of mellowing – but is it all a feint?",
+     "trailText": "One of the buzziest acts of the 2010s return with One Trip, which bathes their classic sound in a warmer light – until the buzzsaw synths and scattershot percussion explode",
+     "byline": "Katie Hawthorne",
+     "starRating": "4",
+     "thumbnail": "https://media.guim.co.uk/fa112ac83d415a9f3abb87e8ca6ba89bab919f3a/766_262_1955_1564/500.jpg"
+    },
+    "tags": [
+     {
+      "id": "music/music",
+      "type": "keyword",
+      "webTitle": "Music"
+     },
+     {
+      "id": "culture/culture",
+      "type": "keyword",
+      "webTitle": "Culture"
+     },
+     {
+      "id": "music/electronicmusic",
+      "type": "keyword",
+      "webTitle": "Electronic music"
+     },
+     {
+      "id": "music/experimental-music",
+      "type": "keyword",
+      "webTitle": "Experimental music"
+     }
+    ]
+   },
+   {
+    "id": "music/2026/nov/27/the-months-best-folk-album-lizabett-russo-pe-unde-trece-dorul-review",
+    "webPublicationDate": "2026-11-27T08:30:58Z",
+    "webTitle": "The month’s best folk album: Lizabett Russo confronts her roots on an odyssey through Transylvania",
+    "webUrl": "https://www.theguardian.com/music/2026/nov/27/the-months-best-folk-album-lizabett-russo-pe-unde-trece-dorul-review",
+    "fields": {
+     "headline": "The month’s best folk album: Lizabett Russo confronts her roots on an odyssey through Transylvania",
+     "trailText": "Russo’s latest album Pe Unde Trece Dorul, roughly translated as Where Longing Goes, is full of surprises – and shows what a fantastically versatile singer she is",
+     "byline": "Jude Rogers",
+     "starRating": "4",
+     "thumbnail": "https://media.guim.co.uk/ab100df15a20927b13f58bf3f20f37793830fdbd/0_241_3840_3072/500.jpg"
+    },
+    "tags": [
+     {
+      "id": "music/series/folk-album-of-the-month",
+      "type": "series",
+      "webTitle": "Folk album of the month"
+     },
+     {
+      "id": "music/music",
+      "type": "keyword",
+      "webTitle": "Music"
+     },
+     {
+      "id": "music/folk",
+      "type": "keyword",
+      "webTitle": "Folk music"
+     },
+     {
+      "id": "culture/culture",
+      "type": "keyword",
+      "webTitle": "Culture"
+     }
+    ]
+   }
+  ]
+ }
 }

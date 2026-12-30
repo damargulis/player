@@ -17,23 +17,29 @@ describe("guardian", () => {
     expect(stars(undefined)).toBeUndefined();
   });
 
-  it("builds items from the fixture", () => {
+  // the fixture is a real response (2026-12-30), trimmed to the fields asked for
+  it("builds items from a real response, leaving out the unrated round-ups", () => {
     const items = parseSearch(fixture, 0);
-    expect(items).toHaveLength(5);
-    expect(items[0]).toMatchObject({
-      album: {artist: "Taylor Swift", title: "The Life of a Showgirl"},
-      blurb: "The superstar’s 12th album is slick & knowing",
-      date: "2025-10-03T07:00:12Z", score: "★★★☆☆", title: "The Life of a Showgirl",
-      url: "https://www.theguardian.com/music/2025/oct/03/taylor-swift-the-life-of-a-showgirl-review",
-    });
-    expect(items[0].image).toMatch(/^https:/);
-    expect(items[3].album).toBeUndefined();
-    expect(items[3].score).toBeUndefined();
+    expect(items).toHaveLength(8);
+    expect(items.map((item) => item.title)).not.toContain(expect.stringMatching(/Five we missed/));
+    const slayyyter = items.find((item) => item.artist === "Slayyyter");
+    expect(slayyyter).toMatchObject({album: {artist: "Slayyyter", title: "Worst Man in America"}, score: "★★★★☆"});
+    expect(slayyyter.image).toMatch(/^https:/);
+    expect(slayyyter.url).toMatch(/^https:\/\/www\.theguardian\.com\//);
+  });
+
+  it("names the artist from a music keyword tag when the headline does not, and never a place", () => {
+    const items = parseSearch(fixture, 0);
+    const gizzard = items.find((item) => /King Gizzard/.test(item.title));
+    expect(gizzard.artist).toBe("King Gizzard and the Lizard Wizard");
+    expect(gizzard.score).toBe("★★☆☆☆");
+    const jazz = items.find((item) => /best jazz album/.test(item.title));
+    expect(jazz.artist).toBeUndefined();
   });
 
   it("filters by minimum stars", () => {
-    expect(parseSearch(fixture, 4).map((i) => i.artist)).toEqual(["Wolf Alice", "Blood Orange", "Mahler"]);
-    expect(parseSearch(fixture, 5)).toHaveLength(1);
+    expect(parseSearch(fixture, 4)).toHaveLength(7);
+    expect(parseSearch(fixture, 5)).toHaveLength(0);
   });
 
   it("throws on an error response", () => {
@@ -46,5 +52,6 @@ describe("guardian", () => {
     expect(url).toContain("tag=tone%2Falbumreview");
     expect(url).toContain("page-size=8");
     expect(url).toContain("order-by=newest");
+    expect(url).toContain("show-tags=keyword");
   });
 });

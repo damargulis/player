@@ -11,6 +11,7 @@ export interface GuardianResult {
   webUrl: string;
   webPublicationDate?: string;
   fields?: {starRating?: string; trailText?: string; thumbnail?: string; headline?: string; byline?: string};
+  tags?: Array<{id: string; type: string; webTitle: string}>;
 }
 
 export function searchUrl(apiKey: string, count: number): string {
@@ -21,6 +22,8 @@ export function searchUrl(apiKey: string, count: number): string {
     ['order-by', 'newest'],
     ['page-size', String(Math.max(1, Math.min(50, count)))],
     ['show-fields', 'starRating,trailText,thumbnail,headline,byline'],
+    // keyword tags name the artist when the headline does not ("King Gizzard … stumble on this foray")
+    ['show-tags', 'keyword'],
   ];
   return `${SEARCH}?${params.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`;
 }
@@ -71,6 +74,22 @@ export interface GuardianBody {
   response?: {status: string; message?: string; results?: GuardianResult[]};
 }
 
+/** Tag titles that are topics rather than artists: genres, "Music", "Culture". */
+const TOPIC = new RegExp('\\b(music|culture|pop|rock|jazz|folk|classical|opera|electronic|dance|hip-?hop|rap|country|' +
+  'soul|r&b|metal|indie|experimental|world|reggae|blues|punk|ambient|singer-songwriters?|festivals?|grime|house|' +
+  'techno|soundtracks?|orchestras?|reissues?)\\b', 'i');
+
+/**
+ * The artist, from the review's keyword tags, for a headline that does not name them in a form
+ * `parseReviewTitle` reads. Only `music/` tags (the jazz review's other tag is "Mongolia"), and
+ * not the genre and topic ones. Not every review is tagged with its artist: Factory Floor's was not.
+ */
+export function artistFromTags(tags: GuardianResult['tags']): string | undefined {
+  const tag = (tags || []).find((candidate) => candidate.type === 'keyword' && /^music\//.test(candidate.id) &&
+    !TOPIC.test(candidate.webTitle));
+  return tag ? tag.webTitle : undefined;
+}
+
 export function parseSearch(body: GuardianBody, minStars: number): DiscoverItem[] {
   const response = body && body.response;
   if (!response || response.status !== 'ok' || !Array.isArray(response.results)) {
@@ -78,13 +97,16 @@ export function parseSearch(body: GuardianBody, minStars: number): DiscoverItem[
     throw new Error(`The Guardian answered without results${message ? `: ${message}` : '.'}`);
   }
   return response.results
+    // every album review carries stars; what the tag also holds without them are round-ups
+    // ("Five we missed", "the year in classical recordings")
+    .filter((result) => (result.fields || {}).starRating !== undefined)
     .filter((result) => !minStars || Number((result.fields || {}).starRating || 0) >= minStars)
     .map((result) => {
       const fields = result.fields || {};
       const album = parseReviewTitle(fields.headline || result.webTitle) || parseReviewTitle(result.webTitle);
       return {
         album,
-        artist: album ? album.artist : undefined,
+        artist: album ? album.artist : artistFromTags(result.tags),
         badge: fields.byline || undefined,
         blurb: plainText(fields.trailText || '') || undefined,
         date: result.webPublicationDate,

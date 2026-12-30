@@ -90,7 +90,7 @@ describe("pitchfork: feed and list", () => {
       title: "Able Baker",
       url: entry.link,
     });
-    expect(item.score).toBeUndefined();
+    expect(item.score).toBe("8.2");
     expect(item.image).toBe(entry.image);
     // a page that could not be fetched still leaves a card, without an album to look up
     expect(toItem(entry.link, {}, entry)).toMatchObject({album: undefined, badge: undefined, title: "Able Baker"});

@@ -47,7 +47,7 @@ off for features, lists and videos.
 | Widget | Source | Notes |
 |---|---|---|
 | DJ Picks | Anthropic API | `src/discover/dj/`; a separate conversation from the playback DJ, sharing its memory; see src/dj/CLAUDE.md |
-| Best New Music, Latest Pitchfork reviews | pitchfork.com | BNM from the `/reviews/best/albums/` list (the RSS reaches back only ~19 days), each review page's own `musicRating.isBestNewMusic` (other copies on a page belong to related reviews). **No scores**: Pitchfork blurs them for anyone not signed in, so showing them would get round that |
+| Best New Music, Latest Pitchfork reviews | pitchfork.com | BNM from the `/reviews/best/albums/` list (the RSS reaches back only ~19 days), each review page's own `musicRating.isBestNewMusic` (other copies on a page belong to related reviews). scores from the same `musicRating` (the review is marked free to read, `isPaywalled: false`) |
 | Album of the Week | Stereogum RSS | album is the `<em>` in the description; blurb from the article's `og:description` |
 | Bandcamp Daily | RSS | Album of the Day by category; each article's embedded player gives the exact `buyUrl` |
 | Similar artists | ListenBrainz labs + MusicBrainz | one request per seed (batching misattributes shared candidates); album to start with = latest studio album from MusicBrainz. ListenBrainz's popularity API needs a token and the JSON behind its artist pages is the site's own, so neither is used. Members of library bands are skipped (`member of band` relations) — they dominated the first real run. Producers and session players still get through |
@@ -55,7 +55,7 @@ off for features, lists and videos.
 | The Quietus | RSS | album reviews are category "Reviews" at exactly `/quietus-reviews/<slug>/` |
 | NPR Music | `feeds.npr.org/510019` (All Songs Considered's New Music Friday) / `1104` (reviews) | `1105` is interviews; `1108` stopped in 2025 |
 | The Needle Drop | YouTube channel feed via Node `https` | YouTube 503s a browser UA, and was 503ing everything from here on 2026-12-30 |
-| Guardian reviews | Open Platform API | needs `GUARDIAN_API_KEY`; built from the docs without a key, so check one real response against `fixtures/guardian-search.json` |
+| Guardian reviews | Open Platform API, `tone/albumreview` | needs `GUARDIAN_API_KEY` (in `.env.local` for dev, `DATA_DIR/.env` for the installed app). Many headlines are prose ("King Gizzard … stumble on this foray"), so the artist falls back to a `music/` keyword tag; unrated results are round-ups and dropped. Fixture is a real response |
 
 Not built: Consequence (its reviews feed is almost all film and TV, headlines unparseable).
 
