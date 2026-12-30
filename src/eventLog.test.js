@@ -1,5 +1,5 @@
 import {bucketFor, bucketStart, dayOf, nextBucket, ofType, onlyPlays, parseEntry, playsByBucket,
-  playsByDay, playsByHour, playsByTrack, since, spanInDays, toggleFavorite} from "./eventLog";
+  playsByDay, playsByHour, playsByTrack, playsByWeekday, since, spanInDays, toggleFavorite} from "./eventLog";
 
 /**
  * The log is the listening history `Track.playDate` cannot be — that holds one date per song.
@@ -54,6 +54,20 @@ describe("aggregates", () => {
     const hours = playsByHour(entries);
     expect(hours[9]).toEqual(1);
     expect(hours[22]).toEqual(2);
+  });
+
+  it("weighs entries when asked, for the Time view: plays times the track's length", () => {
+    const minutes = {a: 3, b: 10, c: 4};
+    const weigh = (entry) => entry.count * minutes[entry.id];
+    const hours = playsByHour(entries, weigh);
+    expect(hours[9]).toEqual(3);
+    expect(hours[22]).toEqual(13);
+    const weekdays = playsByWeekday(entries.map((entry) => ({...entry, type: "play"})), weigh);
+    expect(weekdays.reduce((sum, value) => sum + value, 0)).toEqual(16);
+    const now = at(2026, 11, 5, 23);
+    const days = playsByBucket(entries.map((entry) => ({...entry, type: "play"})), 2, now, weigh);
+    // the estimated phone sync still counts toward its day, as it does for plays
+    expect(days.map((bucket) => bucket.value)).toEqual([13, 23]);
   });
 
   /** An estimated time is a sync time; counting it would pile a day onto one hour. */

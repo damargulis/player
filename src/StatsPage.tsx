@@ -45,6 +45,8 @@ interface StatsPageState {
   favSource: 'tracks' | 'albums';
   favMetric: 'count' | 'rate';
   skipMetric: 'count' | 'rate';
+  /** What the period, hour and weekday charts measure: plays, or hours listened. */
+  listenMetric: 'plays' | 'time';
 }
 
 interface RankedItem {
@@ -121,6 +123,7 @@ class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
       historyDays: DEFAULT_HISTORY_DAYS,
       minTracks: 1,
       playMetric: 'sum',
+      listenMetric: 'time',
       skipMetric: 'count',
     };
   }
@@ -879,6 +882,17 @@ class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
             {range.label}
           </button>
         ))}
+        <span className="statsFilterLabel statsFilterGap">Show:</span>
+        {(['time', 'plays'] as Array<'time' | 'plays'>).map((metric) => (
+          <button
+            className={this.state.listenMetric === metric ? 'yearChip yearChipActive' : 'yearChip'}
+            key={metric}
+            onClick={() => this.setState({listenMetric: metric})}
+            title={metric === 'time' ? 'Hours listened: each play counts for the length of its track' : undefined}
+          >
+            {metric === 'time' ? 'Time' : 'Plays'}
+          </button>
+        ))}
       </div>
     );
   }
@@ -907,23 +921,32 @@ class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
     const recentAll = log.since(plays, days);
 
     const unit = log.bucketFor(days);
-    const buckets = log.playsByBucket(listened, days);
+    // Time weighs each play by its track's length, in hours. A play is logged when a track ends,
+    // so its length is the time listened; a track since deleted counts for nothing.
+    const byTime = this.state.listenMetric === 'time';
+    const weigh: log.Weigh | undefined = byTime
+      ? (entry) => entry.count * ((this.props.tracks[entry.id] || {duration: 0}).duration || 0) / 3600000
+      : undefined;
+    const shown = (value: number) => (byTime ? Math.round(value * 10) / 10 : value);
+    const measure = byTime ? 'hours' : 'plays';
+    const buckets = log.playsByBucket(listened, days, Date.now(), weigh);
     // ticks thin out as columns multiply, or the labels collide
     const every = Math.max(1, Math.ceil(buckets.length / 10));
     const periods = buckets.map((bucket, index) => ({
       label: log.dayOf(bucket.at),
       tick: index % every === 0 ? this.bucketTick(bucket.at, unit) : '',
-      value: bucket.value,
+      value: shown(bucket.value),
     }));
 
     // every hour is a column; only every third carries a tick, or they collide
-    const hours = log.playsByHour(recent).map((value: number, hour: number) => ({
+    const hours = log.playsByHour(recent, weigh).map((value: number, hour: number) => ({
       label: `${hour}`,
       tick: hour % 3 === 0 ? `${hour}` : '',
-      value,
+      value: shown(value),
     }));
-    const weekdays = log.playsByWeekday(recent)
-      .map((value: number, index: number) => ({label: WEEKDAYS[index], value}));
+    const weekdays = log.playsByWeekday(recent, weigh)
+      .map((value: number, index: number) => ({label: WEEKDAYS[index], value: shown(value)}));
+    const title = byTime ? 'Listening Time' : 'Plays';
 
     const total = recent.reduce((sum, entry) => sum + entry.count, 0);
     const estimated = recent.filter((entry) => entry.estimated)
@@ -935,11 +958,11 @@ class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
       <>
         {this.getHistoryRanges()}
         <div className="statsColumns">
-          {this.barChart(`Plays by ${unitName}, ${label}`, periods, 'plays')}
-          {this.barChart(`Plays by Hour of Day, ${label}`, hours, 'plays')}
+          {this.barChart(`${title} by ${unitName}, ${label}`, periods, measure)}
+          {this.barChart(`${title} by Hour of Day, ${label}`, hours, measure)}
         </div>
         <div className="statsColumns">
-          {this.barChart(`Plays by Day of Week, ${label}`, weekdays, 'plays')}
+          {this.barChart(`${title} by Day of Week, ${label}`, weekdays, measure)}
           {this.rankedList(`Most Skipped, ${label}`, this.getSkipList(recentAll), (
             <div className="statsChipGroup">
               <button

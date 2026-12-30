@@ -130,6 +130,12 @@ directly, and the DJ reshuffling its own queue is not a listener rejecting anyth
 
 ## The Stats page and the range chips
 
+The period, hour-of-day and weekday charts have a **Time / Plays** toggle beside the range chips,
+defaulting to Time: each play weighed by its track's length (`Weigh` in `eventLog.tsx`, passed to
+`playsByBucket`/`playsByHour`/`playsByWeekday`), shown in hours. A play is logged when a track
+ends, so its length is the time listened; a track since deleted counts for nothing. Counts and
+time do disagree — on one real month Friday had more plays than Wednesday and fewer hours.
+
 **Every section derived from listening follows the range chips.** A visible range selector that some
 charts ignored was worse than none; the two that used to sit outside it have moved in.
 

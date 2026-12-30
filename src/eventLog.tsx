@@ -284,13 +284,21 @@ export function playsByDay(entries: PlayEntry[]): Record<string, number> {
  * day of listening onto whatever hour the phone came home. Only pre-timestamp phone builds
  * produce those, so this empties out as those plays age away.
  */
-export function playsByHour(entries: PlayEntry[]): number[] {
+/**
+ * How much one entry counts for in a chart: its plays by default, or anything else — the Stats
+ * page passes play time (plays × the track's length) for its Time view.
+ */
+export type Weigh = (entry: PlayEntry) => number;
+
+const byCount: Weigh = (entry) => entry.count;
+
+export function playsByHour(entries: PlayEntry[], weigh: Weigh = byCount): number[] {
   const hours = new Array(24).fill(0) as number[];
   entries.forEach((entry) => {
     if (entry.estimated) {
       return;
     }
-    hours[new Date(entry.at).getHours()] += entry.count;
+    hours[new Date(entry.at).getHours()] += weigh(entry);
   });
   return hours;
 }
@@ -407,14 +415,14 @@ export function nextBucket(at: number, unit: Bucket): number {
  * Empty buckets are kept because a gap is information — a week with no listening says
  * something, and dropping it would quietly compress the timeline.
  */
-export function playsByBucket(entries: PlayEntry[], days: number,
-                              now: number = Date.now()): Array<{at: number; value: number}> {
+export function playsByBucket(entries: PlayEntry[], days: number, now: number = Date.now(),
+                              weigh: Weigh = byCount): Array<{at: number; value: number}> {
   const unit = bucketFor(days);
   const windowed = since(onlyPlays(entries), days, now);
   const counts = {} as Record<number, number>;
   windowed.forEach((entry) => {
     const key = bucketStart(entry.at, unit);
-    counts[key] = (counts[key] || 0) + entry.count;
+    counts[key] = (counts[key] || 0) + weigh(entry);
   });
   const firstDay = startOfDay(now).getTime() - (days - 1) * 86400000;
   const out: Array<{at: number; value: number}> = [];
@@ -439,11 +447,11 @@ export function spanInDays(entries: PlayEntry[], now: number = Date.now()): numb
 }
 
 /** Plays per weekday, Sunday first, for "when do I actually listen". */
-export function playsByWeekday(entries: PlayEntry[]): number[] {
+export function playsByWeekday(entries: PlayEntry[], weigh: Weigh = byCount): number[] {
   const days = new Array(7).fill(0) as number[];
   onlyPlays(entries).forEach((entry) => {
     if (!entry.estimated) {
-      days[new Date(entry.at).getDay()] += entry.count;
+      days[new Date(entry.at).getDay()] += weigh(entry);
     }
   });
   return days;

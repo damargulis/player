@@ -411,3 +411,7 @@
 .issueRow:hover td {
   background: var(--surface);
 }
+
+.statsFilterGap {
+  margin-left: 18px;
+}
