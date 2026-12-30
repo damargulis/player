@@ -6,6 +6,7 @@ import ArtistPage from './ArtistPage';
 import ArtistPicker from './ArtistPicker';
 import {findUnplayable} from './library/codecs';
 import ConcertsPage from './ConcertsPage';
+import DiscoverPage from './DiscoverPage';
 import DJPage from './DJPage';
 import {ipcRenderer, remote} from 'electron';
 import GenrePicker from './GenrePicker';
@@ -191,6 +192,8 @@ class MaxWindow extends React.Component<MaxWindowProps, MaxWindowState> {
       return <DJPage />;
     case 'concerts':
       return <ConcertsPage goToArtist={(artistId) => this.goToArtist(artistId)} />;
+    case 'discover':
+      return <DiscoverPage goToArtist={(artistId) => this.goToArtist(artistId)} />;
     case 'releases':
       return <NewReleasesPage goToArtist={(artistId) => this.goToArtist(artistId)} />;
     case 'stats':

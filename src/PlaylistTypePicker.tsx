@@ -51,7 +51,7 @@ export default class PlaylistTypePicker
   public render(): JSX.Element {
     return (
       <div id="playlist-picker">
-        <select size={9} className="playlist-type-container">
+        <select size={10} className="playlist-type-container">
           <option onClick={() => this.props.setType('album')} className="playlist-type-option" >Albums</option>
           <option onClick={() => this.props.setType('artist')} className="playlist-type-option" >Artists</option>
           <option onClick={() => this.props.setType('track')} className="playlist-type-option" >Tracks</option>
@@ -59,6 +59,7 @@ export default class PlaylistTypePicker
           <option onClick={() => this.props.setType('new')} className="playlist-type-option">New Tracks</option>
           <option onClick={() => this.props.setType('stats')} className="playlist-type-option">Stats</option>
           <option onClick={() => this.props.setType('dj')} className="playlist-type-option">DJ</option>
+          <option onClick={() => this.props.setType('discover')} className="playlist-type-option">Discover</option>
           <option
             onClick={() => this.props.setType('concerts')}
             className="playlist-type-option"
