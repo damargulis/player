@@ -64,15 +64,14 @@ off for features, lists and videos.
 | Bandcamp Daily | RSS | Album of the Day by category; each article's embedded player gives the exact `buyUrl` |
 | Similar artists | ListenBrainz labs + MusicBrainz | one request per seed (batching misattributes shared candidates); album to start with = latest studio album from MusicBrainz. ListenBrainz's popularity API needs a token and the JSON behind its artist pages is the site's own, so neither is used. Members of library bands are skipped (`member of band` relations) — they dominated the first real run. Producers and session players still get through |
 | On the bill | the concert cache | `Concert.otherPerformers`, kept by `matchConcerts` from the next sweep on; no network |
+| Evil Speakers | `stevenhyden.substack.com/feed` | Steven Hyden's paid newsletter; the public feed carries each post's free preview only, so an "Album Reviews:" post gives its first album (the first heading, "Artist — Album") and the other artists by name from the intro. Catalog Club titles name the record and year. The feed holds the last 20 posts, so around year-end it can show only a couple of reviews |
 | The Quietus | RSS | album reviews are category "Reviews" at exactly `/quietus-reviews/<slug>/` |
 | NPR Music | `feeds.npr.org/510019` (All Songs Considered's New Music Friday) / `1104` (reviews) | `1105` is interviews; `1108` stopped in 2025 |
 | The Needle Drop | YouTube channel feed via Node `https` | YouTube 503s a browser UA, and was 503ing everything from here on 2026-12-30 |
 | Guardian reviews | Open Platform API, `tone/albumreview` | needs `GUARDIAN_API_KEY` (in `.env.local` for dev, `DATA_DIR/.env` for the installed app). Many headlines are prose ("King Gizzard … stumble on this foray"), so the artist falls back to a `music/` keyword tag; unrated results are round-ups and dropped. Fixture is a real response |
 
 Not built: Consequence (its reviews feed is almost all film and TV, headlines unparseable).
-Steven Hyden's Evil Speakers (`stevenhyden.substack.com/feed`) works, but its free feed carries
-only each post's preview: an "Album Reviews:" post's first album as a heading and the other three
-artists by name only. A paid subscriber's private Substack feed has the whole post.
+
 
 ## Sources
 

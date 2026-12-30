@@ -1,6 +1,7 @@
 import {bandcampDaily} from './widgets/bandcampDaily';
 import {consensus} from './widgets/consensus';
 import {djPicks} from './widgets/djPicks';
+import {evilSpeakers} from './widgets/evilSpeakers';
 import {guardianReviews} from './widgets/guardian';
 import {needleDrop} from './widgets/needleDrop';
 import {npr} from './widgets/npr';
@@ -21,6 +22,7 @@ export const WIDGETS: WidgetDefinition[] = [
   consensus,
   pitchforkBestNew,
   stereogum,
+  evilSpeakers,
   bandcampDaily,
   similarArtists,
   onTheBill,
