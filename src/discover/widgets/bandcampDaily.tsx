@@ -81,6 +81,7 @@ export const bandcampDaily: WidgetDefinition = {
   ],
   source: {label: 'Bandcamp Daily', url: 'https://daily.bandcamp.com/album-of-the-day'},
   title: 'Bandcamp Daily',
+  reviews: true,
   type: 'bandcamp-daily',
   async fetch(settings: WidgetSettings): Promise<DiscoverItem[]> {
     const items = bandcampItems(await fetchFeed(FEED), String(settings.mode), Number(settings.count));

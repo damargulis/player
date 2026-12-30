@@ -200,6 +200,7 @@ export const npr: WidgetDefinition = {
   ],
   source: {label: 'NPR Music', url: 'https://www.npr.org/music/'},
   title: 'NPR Music',
+  reviews: true,
   type: 'npr-music',
   async fetch(settings: WidgetSettings): Promise<DiscoverItem[]> {
     const count = Number(settings.count);

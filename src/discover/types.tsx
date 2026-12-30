@@ -77,6 +77,12 @@ export interface WidgetDefinition {
   maxAgeMs?: number;
   /** Credit and a link to the source, shown in the widget's header. */
   source?: {label: string; url: string};
+  /**
+   * The widget's items are a publication's picks or reviews, so they count toward Critics'
+   * consensus — counted per `source.label`, so Pitchfork's two widgets are one outlet. Not set
+   * for suggestions (Similar artists, DJ Picks) or for On the bill.
+   */
+  reviews?: boolean;
   /** A widget with its own interface instead of a list of items. */
   Component?: React.ComponentType<WidgetComponentProps>;
   /** What an empty list says, when the generic "Nothing here right now." would mislead. */

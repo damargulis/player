@@ -61,6 +61,7 @@ export const quietus: WidgetDefinition = {
   settings: [{default: 6, key: 'count', label: 'How many', max: 20, min: 1, type: 'number'}],
   source: {label: 'The Quietus', url: 'https://thequietus.com/quietus-reviews/'},
   title: 'The Quietus',
+  reviews: true,
   type: 'quietus-reviews',
   async fetch(settings: WidgetSettings): Promise<DiscoverItem[]> {
     return quietusItems(await fetchFeed(FEED), Number(settings.count));

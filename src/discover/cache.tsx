@@ -58,8 +58,22 @@ export function cachedItems(instanceId: string): WidgetCache {
   return all()[instanceId] || {items: []};
 }
 
+const listeners: Array<() => void> = [];
+
+/** Told whenever any widget's items change, for a widget built from the others' (Critics' consensus). */
+export function subscribeCache(listener: () => void): () => void {
+  listeners.push(listener);
+  return () => {
+    const i = listeners.indexOf(listener);
+    if (i >= 0) {
+      listeners.splice(i, 1);
+    }
+  };
+}
+
 function store(instanceId: string, entry: WidgetCache): void {
   all()[instanceId] = entry;
+  listeners.slice().forEach((listener) => listener());
   atomicSave(CACHE_FILE(), JSON.stringify(all())).catch(() => undefined);
 }
 

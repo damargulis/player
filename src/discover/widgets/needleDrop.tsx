@@ -113,6 +113,7 @@ export const needleDrop: WidgetDefinition = {
   ],
   source: {label: 'The Needle Drop', url: 'https://www.youtube.com/@theneedledrop'},
   title: 'The Needle Drop',
+  reviews: true,
   type: 'needle-drop',
   async fetch(settings: WidgetSettings): Promise<DiscoverItem[]> {
     return needleDropItems(await fetchWithoutUserAgent(FEED), String(settings.mode), Number(settings.count));

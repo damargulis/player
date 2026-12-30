@@ -196,6 +196,7 @@ export const pitchforkBestNew: WidgetDefinition = {
   settings: [{default: 30, key: 'days', label: 'Days back', max: 120, min: 1, type: 'number'}],
   source: {label: 'Pitchfork', url: BEST_ALBUMS},
   title: 'Best New Music',
+  reviews: true,
   type: 'pitchfork-best-new-music',
   async fetch(settings: WidgetSettings): Promise<DiscoverItem[]> {
     const days = Number(settings.days);
@@ -234,6 +235,7 @@ export const pitchforkLatest: WidgetDefinition = {
   settings: [{default: 8, key: 'count', label: 'How many', max: MAX_PAGES, min: 1, type: 'number'}],
   source: {label: 'Pitchfork', url: 'https://pitchfork.com/reviews/albums/'},
   title: 'Latest Pitchfork reviews',
+  reviews: true,
   type: 'pitchfork-latest-reviews',
   async fetch(settings: WidgetSettings): Promise<DiscoverItem[]> {
     const entries = albumReviews(await fetchFeed(FEED)).slice(0, Math.min(Number(settings.count), MAX_PAGES));

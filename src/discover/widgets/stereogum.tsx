@@ -28,6 +28,7 @@ export const stereogum: WidgetDefinition = {
   settings: [{default: 4, key: 'count', label: 'How many', max: 20, min: 1, type: 'number'}],
   source: {label: 'Stereogum', url: 'https://www.stereogum.com/category/album-of-the-week/'},
   title: 'Album of the Week',
+  reviews: true,
   type: 'stereogum-aotw',
   async fetch(settings: WidgetSettings): Promise<DiscoverItem[]> {
     const entries = (await fetchFeed(FEED)).slice(0, Number(settings.count));

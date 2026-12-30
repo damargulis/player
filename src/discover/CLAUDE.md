@@ -57,6 +57,7 @@ off for features, lists and videos.
 
 | Widget | Source | Notes |
 |---|---|---|
+| Critics' consensus | the other widgets' caches | `consensus.tsx`. Albums named by two or more outlets (widgets with `reviews: true`, counted per `source.label`, so Pitchfork's two widgets are one vote) in the last N days; no requests of its own, and it redraws on `subscribeCache`. "&" and "and" match. A review naming only the artist (Guardian prose headlines) joins that artist's album only when the window holds exactly one. It measures attention, not acclaim: a 2-star review counts, and each card shows the verdicts |
 | DJ Picks | Anthropic API | `src/discover/dj/`; a separate conversation from the playback DJ, sharing its memory; see src/dj/CLAUDE.md. Its ⚙ picks the model (`optionsFrom` fills the list from the DJ's Models API cache); the choice is fixed per conversation, since replayed thinking is only valid with the model that wrote it |
 | Best New Music, Latest Pitchfork reviews | pitchfork.com | BNM from the `/reviews/best/albums/` list (the RSS reaches back only ~19 days), each review page's own `musicRating.isBestNewMusic` (other copies on a page belong to related reviews). scores from the same `musicRating` (the review is marked free to read, `isPaywalled: false`) |
 | Album of the Week | Stereogum RSS | album is the `<em>` in the description; blurb from the article's `og:description` |
@@ -69,6 +70,9 @@ off for features, lists and videos.
 | Guardian reviews | Open Platform API, `tone/albumreview` | needs `GUARDIAN_API_KEY` (in `.env.local` for dev, `DATA_DIR/.env` for the installed app). Many headlines are prose ("King Gizzard … stumble on this foray"), so the artist falls back to a `music/` keyword tag; unrated results are round-ups and dropped. Fixture is a real response |
 
 Not built: Consequence (its reviews feed is almost all film and TV, headlines unparseable).
+Steven Hyden's Evil Speakers (`stevenhyden.substack.com/feed`) works, but its free feed carries
+only each post's preview: an "Album Reviews:" post's first album as a heading and the other three
+artists by name only. A paid subscriber's private Substack feed has the whole post.
 
 ## Sources
 

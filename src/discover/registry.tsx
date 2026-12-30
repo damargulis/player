@@ -1,4 +1,5 @@
 import {bandcampDaily} from './widgets/bandcampDaily';
+import {consensus} from './widgets/consensus';
 import {djPicks} from './widgets/djPicks';
 import {guardianReviews} from './widgets/guardian';
 import {needleDrop} from './widgets/needleDrop';
@@ -17,6 +18,7 @@ import {WidgetDefinition} from './types';
  */
 export const WIDGETS: WidgetDefinition[] = [
   djPicks,
+  consensus,
   pitchforkBestNew,
   stereogum,
   bandcampDaily,
