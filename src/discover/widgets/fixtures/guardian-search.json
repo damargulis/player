@@ -1,0 +1,113 @@
+{
+  "response": {
+    "status": "ok",
+    "userTier": "developer",
+    "total": 5,
+    "startIndex": 1,
+    "pageSize": 5,
+    "currentPage": 1,
+    "pages": 1,
+    "orderBy": "newest",
+    "results": [
+      {
+        "id": "music/2025/oct/03/taylor-swift-the-life-of-a-showgirl-review",
+        "type": "article",
+        "sectionId": "music",
+        "sectionName": "Music",
+        "webPublicationDate": "2025-10-03T07:00:12Z",
+        "webTitle": "Taylor Swift: The Life of a Showgirl review – a glossy, ambivalent pop record",
+        "webUrl": "https://www.theguardian.com/music/2025/oct/03/taylor-swift-the-life-of-a-showgirl-review",
+        "apiUrl": "https://content.guardianapis.com/music/2025/oct/03/taylor-swift-the-life-of-a-showgirl-review",
+        "fields": {
+          "headline": "Taylor Swift: The Life of a Showgirl review – a glossy, ambivalent pop record",
+          "trailText": "<p>The superstar’s 12th album is <strong>slick</strong> &amp; knowing</p>",
+          "byline": "Alexis Petridis",
+          "starRating": "3",
+          "thumbnail": "https://media.guim.co.uk/taylor-swift-the-life-of-a-showgirl-review/500.jpg"
+        },
+        "isHosted": false,
+        "pillarId": "pillar/arts",
+        "pillarName": "Arts"
+      },
+      {
+        "id": "music/2025/sep/26/wolf-alice-the-clearing-review",
+        "type": "article",
+        "sectionId": "music",
+        "sectionName": "Music",
+        "webPublicationDate": "2025-09-26T08:00:00Z",
+        "webTitle": "Wolf Alice: The Clearing review | Alexis Petridis's album of the week",
+        "webUrl": "https://www.theguardian.com/music/2025/sep/26/wolf-alice-the-clearing-review",
+        "apiUrl": "https://content.guardianapis.com/music/2025/sep/26/wolf-alice-the-clearing-review",
+        "fields": {
+          "headline": "Wolf Alice: The Clearing review | Alexis Petridis's album of the week",
+          "trailText": "A band that keeps reinventing itself",
+          "byline": "Alexis Petridis",
+          "starRating": "4",
+          "thumbnail": "https://media.guim.co.uk/wolf-alice-the-clearing-review/500.jpg"
+        },
+        "isHosted": false,
+        "pillarId": "pillar/arts",
+        "pillarName": "Arts"
+      },
+      {
+        "id": "music/2025/sep/19/blood-orange-essex-honey-review",
+        "type": "article",
+        "sectionId": "music",
+        "sectionName": "Music",
+        "webPublicationDate": "2025-09-19T09:00:00Z",
+        "webTitle": "Blood Orange – Essex Honey review",
+        "webUrl": "https://www.theguardian.com/music/2025/sep/19/blood-orange-essex-honey-review",
+        "apiUrl": "https://content.guardianapis.com/music/2025/sep/19/blood-orange-essex-honey-review",
+        "fields": {
+          "headline": "Blood Orange – Essex Honey review",
+          "trailText": "<p>Dev Hynes’s most personal record</p>",
+          "byline": "Ben Beaumont-Thomas",
+          "starRating": "5",
+          "thumbnail": "https://media.guim.co.uk/blood-orange-essex-honey-review/500.jpg"
+        },
+        "isHosted": false,
+        "pillarId": "pillar/arts",
+        "pillarName": "Arts"
+      },
+      {
+        "id": "music/2025/sep/12/folk-roundup",
+        "type": "article",
+        "sectionId": "music",
+        "sectionName": "Music",
+        "webPublicationDate": "2025-09-12T10:00:00Z",
+        "webTitle": "The month's best folk albums",
+        "webUrl": "https://www.theguardian.com/music/2025/sep/12/folk-roundup",
+        "apiUrl": "https://content.guardianapis.com/music/2025/sep/12/folk-roundup",
+        "fields": {
+          "headline": "The month's best folk albums",
+          "trailText": "Roundup",
+          "byline": "Jude Rogers",
+          "thumbnail": "https://media.guim.co.uk/folk-roundup/500.jpg"
+        },
+        "isHosted": false,
+        "pillarId": "pillar/arts",
+        "pillarName": "Arts"
+      },
+      {
+        "id": "music/2025/sep/05/mahler-symphony-5-review",
+        "type": "article",
+        "sectionId": "music",
+        "sectionName": "Music",
+        "webPublicationDate": "2025-09-05T11:00:00Z",
+        "webTitle": "Mahler: Symphony No 5 review – Berlin Phil, Petrenko",
+        "webUrl": "https://www.theguardian.com/music/2025/sep/05/mahler-symphony-5-review",
+        "apiUrl": "https://content.guardianapis.com/music/2025/sep/05/mahler-symphony-5-review",
+        "fields": {
+          "headline": "Mahler: Symphony No 5 review – Berlin Phil, Petrenko",
+          "trailText": "Lucid and fierce",
+          "byline": "Andrew Clements",
+          "starRating": "4",
+          "thumbnail": "https://media.guim.co.uk/mahler-symphony-5-review/500.jpg"
+        },
+        "isHosted": false,
+        "pillarId": "pillar/arts",
+        "pillarName": "Arts"
+      }
+    ]
+  }
+}

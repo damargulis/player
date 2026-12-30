@@ -302,6 +302,19 @@ export function lookupArtist(mbid: string): Promise<ArtistLookup> {
   return apiFetch(`${API_BASE}/artist/${mbid}?inc=${inc}&fmt=json`);
 }
 
+/** A relationship to another artist: "member of band", "collaboration", "is person"… */
+export interface ArtistRelation {
+  'type': string;
+  'direction'?: 'forward' | 'backward';
+  'artist'?: {id: string; name: string};
+}
+
+/** An artist's genres and their relationships to other artists, in one request. */
+export function lookupArtistRelations(mbid: string): Promise<{genres?: GenreResult[]; relations?: ArtistRelation[]}> {
+  const inc = encodeURIComponent('genres+artist-rels');
+  return apiFetch(`${API_BASE}/artist/${mbid}?inc=${inc}&fmt=json`);
+}
+
 function commonsFilePath(fileName: string): string {
   return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}`;
 }

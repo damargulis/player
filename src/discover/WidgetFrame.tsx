@@ -9,6 +9,7 @@ interface Props {
   definition: WidgetDefinition;
   instance: WidgetInstance;
   library: Pick<LibraryState, 'albums' | 'artists'>;
+  definitions: WidgetDefinition[];
   /** Bumped by the page's Refresh all. */
   refreshToken: number;
   goToArtist(artistId: string): void;
@@ -163,13 +164,21 @@ export default class WidgetFrame extends React.Component<Props, State> {
     }
     if (definition.Component) {
       const Custom = definition.Component;
-      return <Custom instanceId={instance.id} settings={settingsFor(definition, instance)} />;
+      return (
+        <Custom
+          instanceId={instance.id}
+          settings={settingsFor(definition, instance)}
+          library={this.props.library}
+          definitions={this.props.definitions}
+          goToArtist={this.props.goToArtist}
+        />
+      );
     }
     const {data, loading} = this.state;
     if (!data.items.length) {
       return (
         <div className="discover-empty">
-          {loading ? 'Loading…' : data.error ? data.error : 'Nothing here right now.'}
+          {loading ? 'Loading…' : data.error ? data.error : definition.emptyMessage || 'Nothing here right now.'}
         </div>
       );
     }

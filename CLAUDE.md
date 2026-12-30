@@ -15,6 +15,7 @@ most of what they record is a bug that already happened once.
 | `src/dj/CLAUDE.md` | DJ mode: session, tools, prompt rules, the three clients, memory |
 | `src/concerts/CLAUDE.md` | The JamBase concert tracker |
 | `src/releases/CLAUDE.md` | New Releases: recent and announced records by library artists, from MusicBrainz |
+| `src/discover/CLAUDE.md` | The Discover tab: the widget gallery, writing a widget, each widget's source |
 | `src/backup/CLAUDE.md` | Offsite backup and the GCP setup |
 | `streaming/CLAUDE.md` | Streaming to the phone from GCS via Cloud Run |
 | `public/CLAUDE.md` | The main process (`electron.js`, watchdog, window size, system volume) and the game windows |

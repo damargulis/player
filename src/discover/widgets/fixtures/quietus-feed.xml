@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+xmlns:podcast="https://podcastindex.org/namespace/1.0"
+xmlns:rawvoice="https://blubrry.com/developer/rawvoice-rss/"
+>
+
+<channel>
+	<title>The Quietus</title>
+	<atom:link href="https://thequietus.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://thequietus.com/</link>
+	<description>Culture Countered &#124; The leading voice in music and cultural criticism. Visit our site now &#62;</description>
+	<lastBuildDate>Thu, 24 Dec 2026 11:50:29 +0000</lastBuildDate>
+	<language>en-GB</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=6.9</generator>
+
+<image>
+	<url>https://thequietus.com/app/uploads/2024/05/cropped-tQ_favicon-120x120.png</url>
+	<title>The Quietus</title>
+	<link>https://thequietus.com/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<atom:link rel="hub" href="https://pubsubhubbub.appspot.com/" />
+	<podcast:locked>yes</podcast:locked>
+	<itunes:author>The Quietus Radio</itunes:author>
+	<itunes:image href="https://thequietus.com/app/uploads/powerpress/tQ-pod-logo-600.jpg" />
+	<itunes:owner>
+		<itunes:name>The Quietus Radio</itunes:name>
+		<itunes:email>thequietus@forwardcreate.com</itunes:email>
+	</itunes:owner>
+	<podcast:medium>podcast</podcast:medium>
+	<image>
+		<title>The Quietus</title>
+		<url>https://thequietus.com/app/uploads/powerpress/tQ-pod-logo-600.jpg</url>
+		<link>https://thequietus.com</link>
+	</image>
+	<itunes:category text="Music" />
+	<rawvoice:rating>TV-G</rawvoice:rating>
+	<podcast:podping usesPodping="true" />
+	<rawvoice:subscribe feed="https://thequietus.com/feed/" blubrry="https://blubrry.com/3807885/"></rawvoice:subscribe>
+	<item>
+		<title>Juan Atkins on the Birth of Techno &#038; the Cycle of Motor City Music</title>
+		<link>https://thequietus.com/interviews/juan-atkins-interview/</link>
+		
+		<dc:creator><![CDATA[John Doran]]></dc:creator>
+		<pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
+				<category><![CDATA[A Quietus Interview]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275885</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/DSC_0019-700x466.jpg" class="img-fluid" alt="" decoding="async" fetchpriority="high" /><br />
+In 2008 Dan Bean went to Detroit to speak with Techno's 'Originator' and came away with incredible insights into the life and practice of one of electronic music's pioneers. All portraits by the author</p>
+<p>A few days after the shock of Juan Atkins’s premature death, a friend offered that techno had lost its Chuck Berry. The analogy rings true, but also tells only part of the story. Juan was widely acknowledged as and referred to as ‘The Originator’, a slightly cumbersome title that he wore lightly, perhaps because it fell so far short of articulating his almost singlehanded feat of wresting an entire form into existence. This stupendous act of imagination created a way of working with sound that has fundamentally...</p>
+<p>The post <a href="https://thequietus.com/interviews/juan-atkins-interview/">Juan Atkins on the Birth of Techno &amp; the Cycle of Motor City Music</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Sounds from the Underground: a Shamanic Journey via the Music of Kristin Hayter</title>
+		<link>https://thequietus.com/culture/books/lingua-ignota-shaman/</link>
+		
+		<dc:creator><![CDATA[John Doran]]></dc:creator>
+		<pubDate>Wed, 23 Dec 2026 09:03:06 +0000</pubDate>
+				<category><![CDATA[Books]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275580</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/LINGUAIGNOTA_LISA_BIRDS_ASHLEYROSE_COUTURE-700x466.jpg" class="img-fluid" alt="" decoding="async" /><br />
+In an extract from his new book, Ghosts Of The Medicine Show, David Bramwell considers Lingua Ignota as a shaman archetype with reference to Rogan Taylor’s The Death and Resurrection Show</p>
+<p>Lingua Ignota by Lisa Birds</p>
+<p>David Bramwell is a BBC broadcaster and author of several books, including The Haunted Moustache, The Cult of Water and Ghosts Of The Medicine Show. He is also the presenter of Adventures In Nutopia documentary podcast series and singer-songwriter with Oddfellow’s Casino.</p>
+<p>His new book Ghosts Of The Medicine Show is part memoir and part detective trail through the hidden roots of live performance, exploring the idea that shamanism never disappeared in western culture. Instead, it donned a cunning disguise and took the ‘show’ on the road,...</p>
+<p>The post <a href="https://thequietus.com/culture/books/lingua-ignota-shaman/">Sounds from the Underground: a Shamanic Journey via the Music of Kristin Hayter</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>C2C Festival &#038; P5F Unveil Collaboration</title>
+		<link>https://thequietus.com/news/c2c-p5f-festivals-unveil-collaboration/</link>
+		
+		<dc:creator><![CDATA[Luke Turner]]></dc:creator>
+		<pubDate>Tue, 22 Dec 2026 14:03:59 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=276084</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/p5fxc2c_cover_wide-1-700x466.jpg" class="img-fluid" alt="" decoding="async" /><br />
+Turin-based event heads to Tokyo in 2027</p>
+<p>C2C Festival, held in Turin, Italy since 2002, is teaming up with Japanese "spatial expression platform" P5F (Point 5 Floor) for an event in Tokyo in December 2027. P5F Lab X C2C Curators will be a programme aimed at supporting emerging artists in the fields of music, spatial sound, and stage design via mentorships from professionals in the field, as well as a series of lectures. The outcomes from the supported programme will be presented via P5F and at the C2C and P5F event at the end of the year. The programme is supported by the Japan Arts Council, and we're told that "Through this collaboration, the two partners aim to connect the music,...</p>
+<p>The post <a href="https://thequietus.com/news/c2c-p5f-festivals-unveil-collaboration/">C2C Festival &amp; P5F Unveil Collaboration</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Radical Traditional: Folk Music for Winter, by Patrick Clarke</title>
+		<link>https://thequietus.com/quietus-reviews/folk-music-reviews/new-experimental-folk-music-review-tanz-mein-herz-tresque-milkweed/</link>
+		
+		<dc:creator><![CDATA[Patrick Clarke]]></dc:creator>
+		<pubDate>Tue, 22 Dec 2026 07:00:00 +0000</pubDate>
+				<category><![CDATA[Folk]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275152</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/DSC7647-700x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Our columnist marks the winter solstice by wondering how long the new wave of folk music will remain in vogue, and rounds up ten of his favourite new records </p>
+<p>Milkweed, photo by Hannah Murrell</p>
+<p>Amid the fading of the daylight, consumed by end-of-year burnout, I've been thinking about how 'scenes', for want of a better word, come and go like the cycles of the sun. Painting in broad strokes, there's a pattern. First, innovators emerge who for whatever reason, perhaps in response to common sociopolitical experiences, are doing something similar to one another. Then, these groups start colliding, coalescing and interacting, providing the framework for a wider scene to proliferate, explore and deepen their craft. Often, an opportunistic journalist or marketeer...</p>
+<p>The post <a href="https://thequietus.com/quietus-reviews/folk-music-reviews/new-experimental-folk-music-review-tanz-mein-herz-tresque-milkweed/">Radical Traditional: Folk Music for Winter, by Patrick Clarke</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Qasu – Serpent Of The Invisible</title>
+		<link>https://thequietus.com/quietus-reviews/qasu-serpent-of-the-invisible/</link>
+		
+		<dc:creator><![CDATA[Robert Barry]]></dc:creator>
+		<pubDate>Tue, 22 Dec 2026 06:07:00 +0000</pubDate>
+				<category><![CDATA[Reviews]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275873</guid>
+
+					<description><![CDATA[<p><img width="700" height="700" src="https://thequietus.com/app/uploads/2026/12/qasu-serpent-of-the-invisible.avif" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Qasu</p>
+<p>Serpent Of The Invisible</p>
+<p>Following up their tQ Album of the Week from earlier in the year, black metal trio Qasu burrow even deeper into the experimental edges of the form </p>
+<p>Serpent of the Invisible by Qasu</p>
+<p>Metal occupies an odd spot in today’s musical order. Once a monolith of orthodoxy and trueness, the genre has splintered and dispersed, its fragments worming their way into everything from free improvisation and contemporary classical (see Diego Caicedo’s experiments) to some of the year’s most lauded pop releases, including Slayyyter’s Worst Girl in America. Yet even the open-minded generalists round out their year-end lists with the same one or two token metal albums. And so metal survives as an echo, while its main corpus retreats...</p>
+<p>The post <a href="https://thequietus.com/quietus-reviews/qasu-serpent-of-the-invisible/">Qasu – Serpent Of The Invisible</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>An-Ting &#038; Ian Gallagher Head Beneath the Waves for Underwater</title>
+		<link>https://thequietus.com/news/an-ting-ian-gallagher-heave-beneath-the-waves-for-underwater/</link>
+		
+		<dc:creator><![CDATA[Luke Turner]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 17:00:09 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=276054</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/An-Ting-lo-700x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Tour and album of collaboration inspired by under-sea life coming in 2027</p>
+<p>Dr An-Ting Chang, composer, musician, and research fellow at Norwich University of the Arts, is to release an album and perform a UK tour with physicist and "creative technologist" Ian Gallagher in 2027, including a date at the ICA. Underwater is a live event built from recordings made by An-Ting and Gallagher on research trips to Bali, Taiwan, Norfolk and Hawaii, with the sounds of coral reefs, sea urchins, seals and whales transformed into melody, accompanied by the human voice in spatial audio, with immersive 270° and 360° projections of LED screens provide visual imagery intended to transport the audience into the deep.  We're told that "A parallel...</p>
+<p>The post <a href="https://thequietus.com/news/an-ting-ian-gallagher-heave-beneath-the-waves-for-underwater/">An-Ting &amp; Ian Gallagher Head Beneath the Waves for Underwater</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>White Rabbit Announce Hotly Anticipated Aphex Twin Biography for 2027</title>
+		<link>https://thequietus.com/news/aphex-twin-biography-selected-ambient-words/</link>
+		
+		<dc:creator><![CDATA[John Doran]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 11:00:00 +0000</pubDate>
+				<category><![CDATA[News]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=276031</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/SAW-700x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Selected Ambient Words, written by tQ Editor John Doran will be out in September with ‘record store special edition’; pre-orders go live in January</p>
+<p>White Rabbit Books has announced the Autumn 2027 publication of Selected Ambient Words: Aphex Twin and the Portal to Acid Cornwall, a biography which was written by John Doran, and acquired by Lee Brackstone in 2022.&nbsp;</p>
+<p>The book, which hits shelves mid-September, goes on presale in January, when full details, including a ‘record store special edition’, will be revealed. Watch this space for more information. </p>
+<p>White Rabbit have released the following information:&nbsp;</p>
+<p>“How do you write the biography of a character who doesn't exist – because he was created by one of the music industry's most notorious tricksters?”</p>
+<p>Selected Ambient Words...</p>
+<p>The post <a href="https://thequietus.com/news/aphex-twin-biography-selected-ambient-words/">White Rabbit Announce Hotly Anticipated Aphex Twin Biography for 2027</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>The Quietus Tracks of the Year 2026</title>
+		<link>https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/</link>
+		
+		<dc:creator><![CDATA[Patrick Clarke]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 09:00:00 +0000</pubDate>
+				<category><![CDATA[Tracks of the Year]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275793</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/1920x1920_TOTY_2026-700x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Here are our favourite tracks of the past 12 months, as voted for by tQ staff, columnists and writers</p>
+<p>It wouldn’t be an end-of-year list-making period without consternation from some quarters about wilfully obscure and made-up selections. Even as I continue to push back against this occasional complaint about our albums of the year lists – 2026’s round-up can be read here – with the simple notion that they can be opportunities for discovery, the below list of our favourite tracks of the past 12 months might just settle some of those grievances.</p>
+<p>The call to tQ staff, columnists and core writers for their selections leaned heavily on the idea that they should avoid extended or particularly ‘difficult’ tracks. We’re certainly not...</p>
+<p>The post <a href="https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/">The Quietus Tracks of the Year 2026</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Kemialliset Ystävät – Joskussaaret</title>
+		<link>https://thequietus.com/quietus-reviews/kemialliset-ystavat-joskussaaret-review/</link>
+		
+		<dc:creator><![CDATA[Robert Barry]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 09:00:00 +0000</pubDate>
+				<category><![CDATA[Reviews]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275876</guid>
+
+					<description><![CDATA[<p><img width="700" height="700" src="https://thequietus.com/app/uploads/2026/12/josku.avif" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Kemialliset Ystävät</p>
+<p>Joskussaaret</p>
+<p>Jan Anderzén’s first album under the Kemialliset Ystavat name in eight years features contributions from Jussi Lehtisalo, Ben Chasny and Dialect</p>
+<p>Joskussaaret by Kemialliset Ystävät</p>
+<p>The sixteenth Kemialliset Ystävät album Joskussaaret (‘The Sometimes Islands’) is framed by the neat conceit of being presented as “a hike through a mysterious, fictional tourist attraction located on two connected islands”, with each track evoking a particular building or location, pictorially mapped on the back of the LP. It’s been eight years since their last release Siipii Empii (‘The Wing Hesitates’), during which, main man Jan Anderzén has put out several solo albums under his Tomutonttu moniker, including a collaborative work with Circle’s Jussi Lehtisalo. Anderzén also created a large glass mosaic with 3D elements...</p>
+<p>The post <a href="https://thequietus.com/quietus-reviews/kemialliset-ystavat-joskussaaret-review/">Kemialliset Ystävät – Joskussaaret</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Kali Malone – Burning Song</title>
+		<link>https://thequietus.com/quietus-reviews/kali-malone-burning-song/</link>
+		
+		<dc:creator><![CDATA[Robert Barry]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 06:00:00 +0000</pubDate>
+				<category><![CDATA[Reviews]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275857</guid>
+
+					<description><![CDATA[<p><img width="700" height="700" src="https://thequietus.com/app/uploads/2026/12/kali-malone-burning.avif" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Kali Malone</p>
+<p>Burning Song</p>
+<p>Accompanied by Lucy Railton and Stephen O’Malley, Kali Malone settles into the organ loft at Bach's own church in Leipzig</p>
+<p>Burning Song by KALI MALONE</p>
+<p>A vast, swarming bellow of a thing out at sea, ‘Grieving Figure’ has all the hallmarks of a Kali Malone piece four times its span. It’s done in six and a half minutes, and its title sets the terms. To mourn, from Old English murnan, is at root to remember sorrowfully, and it’s been a fair year for that. Gilla Band’s Pugnello howls for a dead father, the reissued MO LÉAN by RÓIS keens at an ancestral wake, and that’s just the Irish. Malone gets there without a word.</p>
+<p>If her 2019 breakthrough, The Sacrificial Code,...</p>
+<p>The post <a href="https://thequietus.com/quietus-reviews/kali-malone-burning-song/">Kali Malone – Burning Song</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Low Culture Essay: Melissa Harrison on Ladybird’s Seasons Books</title>
+		<link>https://thequietus.com/subscriber-area/low-culture-essay/low-culture-essay-melissa-harrison-on-ladybirds-seasons-books/</link>
+		
+		<dc:creator><![CDATA[Luke Turner]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 05:00:00 +0000</pubDate>
+				<category><![CDATA[Low Culture Essay]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275355</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/IMG_4832-700x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Two decades ago Melissa Harrison was reunited with the Ladybird children’s books about the rural seasons amid the mess of a post-rave house party. They are, she writes, a poignant reminder of all we’re losing from the natural world</p>
+<p>It was lying, upside-down and seemingly discarded, on a sticky pleather sofa in a rented flat in Manchester. I’d ended up there after dancing for eight hours at The Warehouse Project, still in its first season and held at the old Boddingtons Brewery site on Strangeways. The night had been headlined by Annie Mac and featured Erol Alkan, Mylo, Switch, Klaxons, New Young Pony Club and JD Twitch; it was 2006 and the brief musical firework of new rave, with its guitars,...</p>
+<p>The post <a href="https://thequietus.com/subscriber-area/low-culture-essay/low-culture-essay-melissa-harrison-on-ladybirds-seasons-books/">Low Culture Essay: Melissa Harrison on Ladybird’s Seasons Books</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>From Aberdeen to Zeal Monachorum: Exploring the A–Z of Half Man Half Biscuit</title>
+		<link>https://thequietus.com/culture/books/from-aberdeen-to-zeal-monachorum-exploring-the-a-z-of-half-man-half-biscuit/</link>
+		
+		<dc:creator><![CDATA[Robert Barry]]></dc:creator>
+		<pubDate>Sat, 19 Dec 2026 06:00:00 +0000</pubDate>
+				<category><![CDATA[Books]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275846</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/image1-1-700x466.jpeg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+New book, Friday Night Fever, follows one fan to 25 Half Man Half Biscuit gigs. Author Steve Hill investigates the geography of Britain’s most idiosyncratic band</p>
+<p>“I’ve never been to Chirk.”</p>
+<p>As onstage lead singer pronouncements go, this utterance may not have the historical gravitas of Johnny Rotten’s “Ever get the feeling you’ve been cheated?” at San Francisco’s Winterland Ballroom. Nevertheless, Nigel Blackwell’s candid admission at Llangollen Town Hall that he had not stepped foot in nearby Chirk – despite mentioning it in song – sent shockwaves throughout the Half Man Half Biscuit community.</p>
+<p>Of course, it is not a legal requirement to visit places that you sing about. Toto had never been to Africa and there’s no credible evidence that Bowie ever...</p>
+<p>The post <a href="https://thequietus.com/culture/books/from-aberdeen-to-zeal-monachorum-exploring-the-a-z-of-half-man-half-biscuit/">From Aberdeen to Zeal Monachorum: Exploring the A–Z of Half Man Half Biscuit</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Hyperspecific: The Best Electronic Music of 2026</title>
+		<link>https://thequietus.com/tq-charts/columns-of-the-year/hyperspecific-the-best-electronic-music-of-2026/</link>
+		
+		<dc:creator><![CDATA[Patrick Clarke]]></dc:creator>
+		<pubDate>Fri, 18 Dec 2026 08:00:00 +0000</pubDate>
+				<category><![CDATA[Columns of the Year]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275641</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/09_DjaDjaPromo-copy-700x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Jaša Bužinel surveys the highs, lows, discourse battles and lack thereof in the last 12 months of electronic music, and presents his top 10 records of 2026</p>
+<p>Marina Herlop, photo by Silvio Deiaco, Danilo Gambara and Christian Kondić</p>
+<p>Year-end list preps are as thrilling as they are nerve-racking, even more so if you are an overdeliberate Libra, weighing every pick as if your life depends on it. Hyperspecific is a one-person operation, so there are no heated office exchanges over who deserves a spot and why. But in a media landscape where there are fewer and fewer places for underground artists to get their due in traditional music writing, every shout-out counts. The least we can do is be considerate.</p>
+<p>From a sociopolitical...</p>
+<p>The post <a href="https://thequietus.com/tq-charts/columns-of-the-year/hyperspecific-the-best-electronic-music-of-2026/">Hyperspecific: The Best Electronic Music of 2026</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>On Fillmore – Inferno</title>
+		<link>https://thequietus.com/quietus-reviews/on-fillmore-inferno-review/</link>
+		
+		<dc:creator><![CDATA[Robert Barry]]></dc:creator>
+		<pubDate>Fri, 18 Dec 2026 06:00:00 +0000</pubDate>
+				<category><![CDATA[Reviews]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275870</guid>
+
+					<description><![CDATA[<p><img width="700" height="700" src="https://thequietus.com/app/uploads/2026/12/On-Fillmore-inferno.avif" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+On Fillmore</p>
+<p>Inferno</p>
+<p>Darin Gray and Glenn Kotche play bass and drums like they're driving a truck full of nitroglycerin over a rocky mountain pass</p>
+<p>Inferno by On Fillmore</p>
+<p>The duo of Darin Gray and Glenn Kotche are perhaps most recognizable as the rhythm section on Jim O’Rourke’s classic singer/songwriter albums. In the years since, the two have each traversed their own path. Gray formed the math-rock trio Grand Ulena and spent time working as an improviser. Kotche joined Wilco full-time and became active in the new music world. Still, they’ve found plenty of time to work together. Their project On Fillmore presents their rhythmic alchemy in its most textural distillation. One might expect a duo of acoustic upright and drums to be a...</p>
+<p>The post <a href="https://thequietus.com/quietus-reviews/on-fillmore-inferno-review/">On Fillmore – Inferno</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>NikNak – Azul</title>
+		<link>https://thequietus.com/quietus-reviews/niknak-azul/</link>
+		
+		<dc:creator><![CDATA[Robert Barry]]></dc:creator>
+		<pubDate>Thu, 17 Dec 2026 09:44:00 +0000</pubDate>
+				<category><![CDATA[Reviews]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275867</guid>
+
+					<description><![CDATA[<p><img width="700" height="700" src="https://thequietus.com/app/uploads/2026/12/niknak-azul.avif" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+NikNak</p>
+<p>Azul</p>
+<p>Sci-fi narratives and underwater field recordings keep the sounds flowing on the second album from the the Leeds-based DJ and producer</p>
+<p>Azul by NikNak</p>
+<p>Nicole Raymond aka NikNak’s previous record, Ireti, left us with an open end, a cautionary note about a decaying future whose outlines grew ever darker and more uncertain. There, the Leeds-based turntablist, producer and DJ created the sort of heavy, highly aestheticised sci-fi dystopian narratives capable of outliving the echoes of the music – Afrofuturist takes on classic UK club styles and ambient formations zipping around the vestiges of a lost civilisation. So vivid was the crumbling imagery that the album painted that it’s hard not to imagine its follow-up taking place in the same universe, perhaps even...</p>
+<p>The post <a href="https://thequietus.com/quietus-reviews/niknak-azul/">NikNak – Azul</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Junk Shop Classical on Steve Reich: Music Stories Told £1 LP by £1 LP</title>
+		<link>https://thequietus.com/opinion-and-essays/black-sky-thinking/steve-reich-four-organs-review/</link>
+		
+		<dc:creator><![CDATA[John Doran]]></dc:creator>
+		<pubDate>Thu, 17 Dec 2026 09:00:00 +0000</pubDate>
+				<category><![CDATA[Black Sky Thinking]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275815</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/Album-cover-700x466.webp" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Steve Reich never expected "freak piece" Four Organs to endure, but it has achieved curious immortality via a 1973 scandal and a recent performance in Rome’s Pantheon, says Phil Hebblethwaite</p>
+<p>In May 1970, the critic Alan Rich entered what he described as the “cramped and airless” auditorium of NYC's Guggenheim museum to hear a concert of works by Steve Reich. He was already a fan of the composer’s tape pieces, especially 1966’s Come Out, and was intrigued to see what a young composer with a proclivity for “repetition coupled with a slowly spreading and changing sound-spectrum” could achieve with live musicians.&nbsp;</p>
+<p>On the programme were two new pieces – Four Organs and Phase Patterns, written in quick succession earlier in the year....</p>
+<p>The post <a href="https://thequietus.com/opinion-and-essays/black-sky-thinking/steve-reich-four-organs-review/">Junk Shop Classical on Steve Reich: Music Stories Told £1 LP by £1 LP</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Inner Ear: The Best Central and Eastern European Music of 2026</title>
+		<link>https://thequietus.com/tq-charts/columns-of-the-year/inner-ear-the-best-central-and-eastern-european-music-of-2026/</link>
+		
+		<dc:creator><![CDATA[Patrick Clarke]]></dc:creator>
+		<pubDate>Thu, 17 Dec 2026 08:00:00 +0000</pubDate>
+				<category><![CDATA[Columns of the Year]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275633</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/JuliDeak_Grad_20.2.2026_PhotoSasaKrajnc-1-700x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Jakub Knera reflects on his year at the heart of Central and Eastern Europe's tightly interconnected scenes, and selects the region's 20 best records of the year</p>
+<p>Juli Deák performs at Ment in Ljubljana, photo by Saša Krajnc</p>
+<p>Although I’ve never been particularly good at attending music showcases, this year has seen a record number of visits. Last November I went to BUSH in Budapest, then to MENT in Ljubljana, Sharpe in Bratislava, and in September to SHIP in Šibenik, Croatia. On top of that, there was Le Guess Who? festival, which I returned to after a three-year absence.</p>
+<p>Lots has stuck in my memory. The marvellous Juli Deák, playing the flute in The Chapel of St George within Ljubljana Castle, using circular...</p>
+<p>The post <a href="https://thequietus.com/tq-charts/columns-of-the-year/inner-ear-the-best-central-and-eastern-european-music-of-2026/">Inner Ear: The Best Central and Eastern European Music of 2026</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Organic Intelligence LXIII: Bone-Chilling Folk Carols for Christmas</title>
+		<link>https://thequietus.com/subscriber-area/organic-intelligence/organic-intelligence-lxiii-bone-chilling-folk-carols-for-christmas/</link>
+		
+		<dc:creator><![CDATA[Luke Turner]]></dc:creator>
+		<pubDate>Thu, 17 Dec 2026 07:00:00 +0000</pubDate>
+				<category><![CDATA[Organic Intelligence]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275160</guid>
+
+					<description><![CDATA[<p><img width="600" height="466" src="https://thequietus.com/app/uploads/2026/12/johnny-cash-christmas-spirit-600x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+In this month’s antidote to the algorithm, Jude Rogers braces herself for some of the bleakest seasonal songs in the folk canon, featuring Johnny Cash, Shirley Collins’ The New Tradition and more</p>
+<p>The bleakest season sometimes requires music to match it, away from shopping centre strip lights, artificial snowflakes, fake plastic trees – songs that face winter’s harshness without softening it.</p>
+<p>Festive traditional songs exist that lurk in stranger, darker parts of the psyche. Some remember lives that endured or ended in cold days and long nights. Many have their roots in the dark-skied, phantasmal weirdness of the nativity story, a narrative also involving unexpected pregnancy, suspicion of adultery, a mass movement of refugees, a king murdering newborns, a mother’s fear, a...</p>
+<p>The post <a href="https://thequietus.com/subscriber-area/organic-intelligence/organic-intelligence-lxiii-bone-chilling-folk-carols-for-christmas/">Organic Intelligence LXIII: Bone-Chilling Folk Carols for Christmas</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Mayo Thompson – Quiet Days in Cliché</title>
+		<link>https://thequietus.com/quietus-reviews/mayo-thompson-quiet-days-in-cliche-review/</link>
+		
+		<dc:creator><![CDATA[Robert Barry]]></dc:creator>
+		<pubDate>Thu, 17 Dec 2026 06:00:00 +0000</pubDate>
+				<category><![CDATA[Reviews]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275790</guid>
+
+					<description><![CDATA[<p><img width="700" height="700" src="https://thequietus.com/app/uploads/2026/12/mayo-quiet-days.avif" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Mayo Thompson</p>
+<p>Quiet Days in Cliché</p>
+<p>The Red Krayola frontman's new solo album may seem slight, even throwaway, but it's the informality of it that makes it thrilling somehow</p>
+<p>Quiet Days in Cliché by Mayo Thompson</p>
+<p>Would anyone give Quiet Days in Cliché a second listen if it weren’t Mayo Thompson? The record all but asks. There are about 300 voice memos on my phone, scraps of riffs and half-ideas, and upwards of 95% will never amount to a song, let alone art. I’m a musician, but I’m not Mayo Thompson, and neither are you. Mayo Thompson is, however. And he’s had the iPhone out. So where are we now? And is it worth staying?</p>
+<p>We’re in a room with an acoustic guitar and a...</p>
+<p>The post <a href="https://thequietus.com/quietus-reviews/mayo-thompson-quiet-days-in-cliche-review/">Mayo Thompson – Quiet Days in Cliché</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>What&#8217;s &#8216;Mellow&#8217;? Gerry Roslie, Singer of The Sonics, Remembered</title>
+		<link>https://thequietus.com/news/remember-them/gerry-roslie-sonics-obituary/</link>
+		
+		<dc:creator><![CDATA[John Doran]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 09:00:00 +0000</pubDate>
+				<category><![CDATA[Remember Them…]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275827</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/unnamed-29-700x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Niall O'Keeffe recalls an encounter with the Sonics frontman who sang like crazy and gave punk its poison</p>
+<p>The Sonics, ft. Gerry Roslie far right. Portrait supplied in support of Boom! A Film About The Sonics</p>
+<p>A hotel in West London, early 2008. The other Sonics were midway through an interview – sax player Rob Lind doing much of the talking – when frontman Gerry Roslie arrived, and a respectful hush descended. His bandmates, plainly, were in awe of him. "Here he is," Lind whispered, before breaking the spell with a quip: "This is my grandfather…"</p>
+<p>Roslie, who has died at the age of 82, cut a frail, wizened figure even in his sixties. Over the past four decades he'd worked as an...</p>
+<p>The post <a href="https://thequietus.com/news/remember-them/gerry-roslie-sonics-obituary/">What&#8217;s &#8216;Mellow&#8217;? Gerry Roslie, Singer of The Sonics, Remembered</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Feedbacker: The Best Rock Music of 2026</title>
+		<link>https://thequietus.com/tq-charts/columns-of-the-year/feedbacker-the-best-rock-music-of-2026/</link>
+		
+		<dc:creator><![CDATA[Patrick Clarke]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 08:00:00 +0000</pubDate>
+				<category><![CDATA[Columns of the Year]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275564</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/0042812568_10-700x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+JR Moores looks back over the inaugural year of our rock music column</p>
+<p>Bong Voyage</p>
+<p>What a year it’s been for rock music. There were new albums from Foo Fighters, The Strokes, Muse and Puscifer, but it wasn’t all bad. Oasis didn’t play any shows, Måneskin were still on hiatus and Glastonbury took a fallow year.</p>
+<p>Try to focus on the positives, my therapist would tell me, were I wise enough to see one. Who needs professional wellbeing when you’ve got too many shelves full of recorded sound, anyway?</p>
+<p>On that note, here are the top 10 rock albums of the past 12 months. Just to be clear, this list represents my favourite releases covered in previous editions of the Feedbacker column, ordered alphabetically...</p>
+<p>The post <a href="https://thequietus.com/tq-charts/columns-of-the-year/feedbacker-the-best-rock-music-of-2026/">Feedbacker: The Best Rock Music of 2026</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Test Dept &#124; Brith Gof – Gododdin</title>
+		<link>https://thequietus.com/quietus-reviews/test-dept-brith-gof-gododdin-review/</link>
+		
+		<dc:creator><![CDATA[Robert Barry]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 06:00:00 +0000</pubDate>
+				<category><![CDATA[Reviews]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275682</guid>
+
+					<description><![CDATA[<p><img width="700" height="700" src="https://thequietus.com/app/uploads/2026/12/test-dept-gododdin.avif" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Test Dept | Brith Gof</p>
+<p>Gododdin</p>
+<p>The newly remastered 1989 collaboration between the British post-punk group and the Welsh experimental performance company is a true industrial Gesamtkunstwerk, finds Richard Foster</p>
+<p>GODODDIN: 2026 Remaster by Test Dept &amp; Brith Gof</p>
+<p>Can the past really speak to us? I am not so sure, but Test Dept don’t sell themselves short in trying, in a dedicated reconstruction of their epic album Gododdin. The original record is inspired by the ur-text of Welsh history, a heroic elegy written in the early seventh-century by the poet Aenerin. The saga chronicles the defeat of 300 Welsh warriors in lowland Scotland by a huge army of invading Angles. Being Test Dept, the album couldn’t just be an album. Thus, the band...</p>
+<p>The post <a href="https://thequietus.com/quietus-reviews/test-dept-brith-gof-gododdin-review/">Test Dept | Brith Gof – Gododdin</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Loud Spirits in Empty Rooms: Laura Grace Ford Interviewed</title>
+		<link>https://thequietus.com/culture/art/laura-grace-ford-interview/</link>
+		
+		<dc:creator><![CDATA[John Doran]]></dc:creator>
+		<pubDate>Tue, 15 Dec 2026 09:46:10 +0000</pubDate>
+				<category><![CDATA[Art]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275801</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/DSC03173-700x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Darran Anderson meets the Savage Messiah creator and talks to her about poltergeists, precarious living and psychogeography's long tail. Main portrait by Ollie Wilson</p>
+<p>Thamesmead. What the future used to be. Or so the cliché goes. Every article about the site seems contractually obliged to mention the fact that Kubrick’s adaptation of A Clockwork Orange was part filmed here. They seem particularly in need of mentioning a memorable scene shot on the lakeside Binsey Walk where Alex DeLarge gives his droogs a good hiding, propelling two of them into the water, and slashing one as he tries to get out. In reality, Thamesmead is much weirder than a dystopian stereotype of yesterday’s tomorrow. It’s an incongruous, uncanny place, where decaying modernist...</p>
+<p>The post <a href="https://thequietus.com/culture/art/laura-grace-ford-interview/">Loud Spirits in Empty Rooms: Laura Grace Ford Interviewed</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>New Weird Britain: 2026 in Review by Noel Gardner</title>
+		<link>https://thequietus.com/tq-charts/columns-of-the-year/new-weird-britain-best-albums-2026-review/</link>
+		
+		<dc:creator><![CDATA[Patrick Clarke]]></dc:creator>
+		<pubDate>Tue, 15 Dec 2026 08:00:00 +0000</pubDate>
+				<category><![CDATA[Columns of the Year]]></category>
+		<guid isPermaLink="false">https://thequietus.com/?p=275347</guid>
+
+					<description><![CDATA[<p><img width="700" height="466" src="https://thequietus.com/app/uploads/2026/12/Pat-Thomas-XT-photo-by-Xaver-Ruegg-700x466.jpg" class="img-fluid" alt="" decoding="async" loading="lazy" /><br />
+Noel Gardner considers New Weird Britain in opposition to GB News’ new radio station, and presents both 10 returning favourites from the column and 10 that he missed until now</p>
+<p>Pat Thomas &amp; XT. Photo by Xaver Ruegg</p>
+<p>The mid-October day when Britain’s leading fascist broadcasting network GB Media announced the imminent launch of its own radio station was an exciting one for me, as you can imagine. Its stated remit – “every track performed by an artist from Great Britain or Northern Ireland, or a band whose members are predominantly British” – is eerily similar to this column’s. One of its DJs, ragebait simpleton Nana Akua, reckons “there’s nothing like a Great British tune to set you up for the weekend,”...</p>
+<p>The post <a href="https://thequietus.com/tq-charts/columns-of-the-year/new-weird-britain-best-albums-2026-review/">New Weird Britain: 2026 in Review by Noel Gardner</a> appeared first on <a href="https://thequietus.com">The Quietus</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+</channel></rss>

@@ -1,3 +1,4 @@
+import {LibraryState} from '../redux/actionTypes';
 import React from 'react';
 
 /**
@@ -39,6 +40,11 @@ export interface DiscoverItem {
   /** A short label, e.g. "Best New Music". */
   badge?: string;
   /**
+   * The album's own shop page, when the source names it (Bandcamp Daily's article embeds the
+   * featured record). Used as the buy link instead of a MusicBrainz lookup.
+   */
+  buyUrl?: string;
+  /**
    * The album to find a buy link for and to check against the library. Absent for things that
    * are not one album (a feature, a list, a video essay); the card then shows no buy button.
    */
@@ -70,12 +76,24 @@ export interface WidgetDefinition {
   /** Credit and a link to the source, shown in the widget's header. */
   source?: {label: string; url: string};
   /** A widget with its own interface instead of a list of items. */
-  Component?: React.ComponentType<{instanceId: string; settings: WidgetSettings}>;
+  Component?: React.ComponentType<WidgetComponentProps>;
+  /** What an empty list says, when the generic "Nothing here right now." would mislead. */
+  emptyMessage?: string;
   setupHelp?: string;
   /** Items for these settings. Throw with a readable message on failure. */
   fetch?(settings: WidgetSettings): Promise<DiscoverItem[]>;
   /** When set, the widget is not usable until this is true; `setupHelp` says what to do. */
   isConfigured?(): boolean;
+}
+
+/** What a widget with its own interface is given. */
+export interface WidgetComponentProps {
+  instanceId: string;
+  settings: WidgetSettings;
+  library: Pick<LibraryState, 'albums' | 'artists'>;
+  /** Every widget definition, for one that reads the others (DJ Picks); passed so it need not import the registry. */
+  definitions: WidgetDefinition[];
+  goToArtist(artistId: string): void;
 }
 
 /** One widget on the page. */

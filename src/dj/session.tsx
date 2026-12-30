@@ -2,17 +2,22 @@ import {DJ_QUEUE_UPDATED, UPDATE_LIBRARY} from '../redux/actionTypes';
 import activity from './activity';
 import {
   ContentBlock,
-  createMessage,
+  createMessageWithRetry,
   DJApiError,
   getApiKey,
-  isTransient,
   MessageParam,
   MessageResponse,
-  RETRY_DELAYS_MS,
   ToolDefinition,
   ToolResultBlock,
   ToolUseBlock,
 } from './api';
+import {
+  cutOffResults,
+  MEMORY_TOOL_NAME,
+  NATIVE_MEMORY_TOOL,
+  WEB_FETCH_TOOL,
+  WEB_SEARCH_TOOL,
+} from './apiTools';
 import {IS_TEST} from '../constants';
 import DJPlaylist, {DJ_ACTOR} from '../playlist/DJPlaylist';
 import {getMemoryStore, MCP_MEMORY_TOOL} from './memory';
@@ -38,7 +43,7 @@ export type EntryRole = 'user' | 'dj' | 'status' | 'error' | 'tool' | 'thinking'
 /** Roles hidden unless the DJ page's verbose toggle is on. */
 export const VERBOSE_ROLES: EntryRole[] = ['tool', 'thinking'];
 
-export {OWNER};
+export {cutOffResults, OWNER};
 
 export interface TranscriptEntry {
   id: number;
@@ -62,30 +67,6 @@ export interface DJSessionState {
 const MAX_TOOL_ROUNDS = 30;
 /** Ask the DJ for more when this few tracks remain queued. */
 const LOW_WATER_MARK = 2;
-const MEMORY_TOOL_NAME = 'memory';
-/** The API path gets Anthropic's native memory tool; the MCP path gets the same backend as a plain tool. */
-const NATIVE_MEMORY_TOOL: ToolDefinition = {type: 'memory_20250818', name: MEMORY_TOOL_NAME};
-/** Server-side web search: runs on Anthropic's side, so there is nothing for us to execute. */
-const WEB_SEARCH_TOOL: ToolDefinition = {max_uses: 5, name: 'web_search', type: 'web_search_20260209'};
-/**
- * Reading a page the listener links to, which search alone cannot do.
- *
- * The basic version on purpose: the later ones filter the page by running code, which brings
- * nested code-execution blocks into a stream this client assembles by hand — and metered
- * sandbox time for what web fetch itself is free to do.
- *
- * `max_content_tokens` is not a nicety. A `web_fetch_tool_result` lives in the assistant
- * message, and whether server-side context editing (`CONTEXT_MANAGEMENT` in api.tsx) ever
- * clears one is undocumented, so assume a fetched page is re-sent on every later round; an
- * average page is ~2.5k tokens and a big documentation page ~25k. The tool can only fetch a URL
- * that already appeared in the conversation, so it cannot wander off after one of its own invention.
- */
-const WEB_FETCH_TOOL: ToolDefinition = {
-  max_content_tokens: 12000,
-  max_uses: 3,
-  name: 'web_fetch',
-  type: 'web_fetch_20250910',
-};
 export const API_TOOLS: ToolDefinition[] =
   ([NATIVE_MEMORY_TOOL, WEB_SEARCH_TOOL, WEB_FETCH_TOOL] as ToolDefinition[]).concat(DJ_TOOLS);
 export const MCP_TOOLS = DJ_TOOLS.concat([MCP_MEMORY_TOOL]);
@@ -101,21 +82,6 @@ function runTool(name: string, input: Record<string, unknown>): ToolOutcome {
   } catch (err) {
     return {content: `The ${name} tool failed: ${err instanceof Error ? err.message : String(err)}`, isError: true};
   }
-}
-
-/**
- * Answers for tool calls in a reply that was cut off (`max_tokens`). The last call's input is
- * incomplete — `readStream` falls back to `{}` — and acting on a truncated `set_queue` would wipe
- * the queue, so none of them is run; each still gets its result, which is what keeps the history
- * valid, and the DJ is told to try again.
- */
-export function cutOffResults(toolUses: ToolUseBlock[]): ToolResultBlock[] {
-  return toolUses.map((use) => ({
-    content: 'Your reply was cut off before this tool call was complete, so nothing was run. Make the call again.',
-    is_error: true,
-    tool_use_id: use.id,
-    type: 'tool_result' as 'tool_result',
-  }));
 }
 
 export const SYSTEM_PROMPT = `You are the DJ for a personal music library inside a desktop music player. You go by ${DJ_NAME}, which is the name on your messages in the transcript, so expect to be called that. The listener chats with you in a small side panel; you control what plays by editing a queue with tools.
@@ -625,30 +591,22 @@ class DJSession {
    * reply it may already have streamed into the transcript, which the next attempt replaces.
    */
   private async requestWithRetry(): Promise<MessageResponse> {
-    for (let attempt = 0; ; attempt++) {
-      try {
-        return await createMessage(
-          {messages: this.messages, system: SYSTEM_PROMPT, tools: API_TOOLS},
-          {
-            onText: (delta) => this.appendReply(delta),
-            onThinking: (delta) => this.appendThinking(delta),
-          },
-        );
-      } catch (err) {
-        if (!isTransient(err) || attempt >= RETRY_DELAYS_MS.length) {
-          throw err;
-        }
+    return createMessageWithRetry(
+      {messages: this.messages, system: SYSTEM_PROMPT, tools: API_TOOLS},
+      {
+        onText: (delta) => this.appendReply(delta),
+        onThinking: (delta) => this.appendThinking(delta),
+      },
+      (delay) => {
         if (this.streamEntryId !== undefined) {
           const partial = this.streamEntryId;
           this.entries = this.entries.filter((entry) => entry.id !== partial);
           this.streamEntryId = undefined;
         }
         this.thinkingBuffer = '';
-        const delay = RETRY_DELAYS_MS[attempt];
         this.setNote(`The API is busy — trying again in ${Math.round(delay / 1000)}s…`);
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
-    }
+      },
+    );
   }
 
   private onStoreChange(): void {

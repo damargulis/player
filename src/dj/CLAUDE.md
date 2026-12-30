@@ -65,10 +65,11 @@ Every `tool_use` must be answered by a `tool_result` in the next message, or the
 later request. A failure partway through a turn used to break that — the catch popped only the
 last message, leaving the DJ's call unanswered — and the session stayed dead until "New session".
 
-- **Transient failures are retried** inside `requestWithRetry` (`RETRY_DELAYS_MS`, 2s/5s/15s):
-  429, 5xx including a mid-stream `overloaded_error`, and a dropped connection (`isTransient` in
+- **Transient failures are retried** inside `createMessageWithRetry` in `api.tsx`
+  (`RETRY_DELAYS_MS`, 2s/5s/15s): 429, 5xx including a mid-stream `overloaded_error`, and a dropped connection (`isTransient` in
   `api.tsx`). A failed attempt never reached the history, so nothing is undone except the half a
-  reply it may have streamed into the transcript.
+  reply it may have streamed into the transcript, which the caller's `onRetry` discards. The
+  session's `requestWithRetry` is a thin wrapper over it, so DJ Picks retries the same way.
 - **A final failure rolls the whole turn back** to where it started, and gives back the playback
   feedback `buildUserText` consumed. Whatever tools already did to the queue stands.
 - **A reply cut off by `max_tokens` mid tool call** gets error results for its calls, none of
@@ -95,3 +96,24 @@ server-side edits never invalidate thinking. `sessionRecovery.test.js` pins that
 re-sent exactly as first sent. A clear shows as a Verbose `tool` line. Verified against the API's
 free `count_tokens` endpoint, which takes the same block: a synthetic 12-turn session went from
 175,106 input tokens to 88,790.
+
+## DJ Picks: the same DJ, recommending albums on the Discover tab
+
+`src/discover/dj/picks.tsx` (view: `src/discover/widgets/djPicks.tsx`) is a **second, separate
+conversation** on the API path. It never touches `session.tsx`'s transcript or the queue. It shares
+the DJ's memory (the same `/memories` store), its web tools, and the **read-only** library lookups
+(`LIBRARY_TOOL_NAMES`: search_library, search_albums, get_artist, list_artists, list_genres,
+library_stats, recent_plays, run through `executeTool`). It has no queue or playback tool, and a
+call to one by name is refused rather than run. So that both conversations offer exactly the same
+memory and web tools, `NATIVE_MEMORY_TOOL`, `WEB_SEARCH_TOOL`, `WEB_FETCH_TOOL` and `cutOffResults`
+live in `src/dj/apiTools.tsx`. Importing them from there does not construct the session singleton.
+`session.tsx` still re-exports `cutOffResults`.
+
+Its albums come back through a client tool, `recommend_albums({albums: [{artist, title, year?,
+reason}]})`, not parsed out of prose. The widget draws cards from the call's input and answers it
+with a `tool_result` that names any album the library already owns (those are left out) and any
+artist it already has. Its loop follows the rules above: every tool_use answered, thinking replayed
+intact, `cutOffResults` on a `max_tokens` cut-off, and on a final failure the turn is rolled back
+whole, cards included. Changing a DJ tool's read-only status means updating `LIBRARY_TOOL_NAMES`.
+`src/discover/dj/picks.test.js` pins all of it against a stubbed fetch.
+

@@ -73,7 +73,12 @@ export interface JSONSchema {
   properties: Record<string, {
     type: string;
     description: string;
-    items?: {type: string};
+    /** An array's elements; `properties`/`required` when each element is an object. */
+    items?: {
+      type: string;
+      properties?: Record<string, {type: string; description?: string}>;
+      required?: string[];
+    };
     enum?: string[];
   }>;
   required?: string[];
@@ -232,6 +237,31 @@ export function isTransient(err: unknown): boolean {
     return err.status === 429 || (err.status >= 500 && err.errorType !== 'empty_body');
   }
   return err instanceof TypeError;
+}
+
+/**
+ * `createMessage`, retried through rate limits, overloads, 5xx and dropped connections
+ * (`isTransient`), waiting `RETRY_DELAYS_MS` between attempts. A failed attempt never reached the
+ * caller's history, so a retry needs nothing undone there — only whatever half a reply it already
+ * streamed through `handlers`, which `onRetry` is called to discard before the wait.
+ */
+export async function createMessageWithRetry(
+  params: CreateMessageParams,
+  handlers: StreamHandlers = {},
+  onRetry: (delayMs: number) => void = () => undefined,
+): Promise<MessageResponse> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await createMessage(params, handlers);
+    } catch (err) {
+      if (!isTransient(err) || attempt >= RETRY_DELAYS_MS.length) {
+        throw err;
+      }
+      const delay = RETRY_DELAYS_MS[attempt];
+      onRetry(delay);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
 }
 
 /**

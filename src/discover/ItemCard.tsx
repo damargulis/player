@@ -24,6 +24,11 @@ const BUY_LABELS: Record<BuyInfo['kind'], string> = {
   search: 'Search Bandcamp',
 };
 
+/** Which shop a direct buy link is, for its label. */
+function shopKind(url: string): BuyInfo['kind'] {
+  return /apple\.com/.test(url) ? 'apple' : /qobuz\.com/.test(url) ? 'qobuz' : 'bandcamp';
+}
+
 /** "3d ago", "Dec 4": how recent, at a glance. */
 export function ago(date: string | undefined, now: number = Date.now()): string {
   if (!date) {
@@ -55,13 +60,15 @@ export default class ItemCard extends React.Component<Props, State> {
   constructor(props: Props) {
     super(props);
     const album = props.item.album;
-    this.state = {buy: album ? knownBuyInfo(album.artist, album.title) : undefined};
+    this.state = {buy: props.item.buyUrl ? {checkedAt: 0, kind: shopKind(props.item.buyUrl), url: props.item.buyUrl}
+      : album ? knownBuyInfo(album.artist, album.title) : undefined};
   }
 
   public componentDidMount(): void {
     this.mounted = true;
     const album = this.props.item.album;
-    if (album) {
+    // a source that names the shop page has already answered what MusicBrainz would be asked
+    if (album && !this.props.item.buyUrl) {
       resolveBuyInfo(album.artist, album.title).then((buy) => {
         if (this.mounted) {
           this.setState({buy});

@@ -14,6 +14,12 @@ export interface Concert {
   url?: string;
   /** Library artist ids playing this show. */
   artistIds: string[];
+  /**
+   * Everyone else on the bill: performers who matched no library artist (openers, co-headliners,
+   * the rest of a festival lineup), once each, placeholders like "TBA" dropped. Absent in a cache
+   * written before it existed; filled from the next sweep.
+   */
+  otherPerformers?: Array<{name: string; genres: string[]}>;
 }
 
 export interface ConcertLocation {

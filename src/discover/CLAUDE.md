@@ -29,9 +29,35 @@ off for features, lists and videos.
 - **Keys**: a widget needing an API key reads it with `readEnvValue` (`src/envFile.tsx`; a miss
   is cached for the process, so adding one needs a restart) and sets `isConfigured`/`setupHelp`.
 - **Own interface**: a widget that is not a list (the DJ) supplies `Component` instead of `fetch`.
+  It is given `WidgetComponentProps`: its settings, the library, `goToArtist`, and every widget
+  definition — the last so DJ Picks can read the other widgets without importing the registry,
+  which lists it (that import was a cycle).
+- **A known shop page**: set `item.buyUrl` when the source names the record's page (Bandcamp
+  Daily's articles embed it); the card uses it instead of a MusicBrainz lookup.
+- **Empty**: `emptyMessage` replaces "Nothing here right now." when that would mislead.
+- **Type-checking**: `tsc -p tsconfig.json` includes `./src/*` and what it imports, so a widget is
+  only checked once `registry.tsx` imports it, and `tslint --project` refuses it until then (use
+  `tslint -c tslint.json <file>`). Register before trusting a clean `tsc`.
 - Keep a widget's parsing in pure exported functions and test them against a saved sample of the
   real response (`widgets/fixtures/`), as `framework.test.js` does for Stereogum: feeds change, and
   a fixture is how a broken parser shows up as a failing test rather than an empty widget.
+
+## The widgets
+
+| Widget | Source | Notes |
+|---|---|---|
+| DJ Picks | Anthropic API | `src/discover/dj/`; a separate conversation from the playback DJ, sharing its memory; see src/dj/CLAUDE.md |
+| Best New Music, Latest Pitchfork reviews | pitchfork.com | BNM from the `/reviews/best/albums/` list (the RSS reaches back only ~19 days), each review page's own `musicRating.isBestNewMusic` (other copies on a page belong to related reviews). **No scores**: Pitchfork blurs them for anyone not signed in, so showing them would get round that |
+| Album of the Week | Stereogum RSS | album is the `<em>` in the description; blurb from the article's `og:description` |
+| Bandcamp Daily | RSS | Album of the Day by category; each article's embedded player gives the exact `buyUrl` |
+| Similar artists | ListenBrainz labs + MusicBrainz | one request per seed (batching misattributes shared candidates); album to start with = latest studio album from MusicBrainz. ListenBrainz's popularity API needs a token and the JSON behind its artist pages is the site's own, so neither is used. Members of library bands are skipped (`member of band` relations) — they dominated the first real run. Producers and session players still get through |
+| On the bill | the concert cache | `Concert.otherPerformers`, kept by `matchConcerts` from the next sweep on; no network |
+| The Quietus | RSS | album reviews are category "Reviews" at exactly `/quietus-reviews/<slug>/` |
+| NPR Music | `feeds.npr.org/510019` (All Songs Considered's New Music Friday) / `1104` (reviews) | `1105` is interviews; `1108` stopped in 2025 |
+| The Needle Drop | YouTube channel feed via Node `https` | YouTube 503s a browser UA, and was 503ing everything from here on 2026-12-30 |
+| Guardian reviews | Open Platform API | needs `GUARDIAN_API_KEY`; built from the docs without a key, so check one real response against `fixtures/guardian-search.json` |
+
+Not built: Consequence (its reviews feed is almost all film and TV, headlines unparseable).
 
 ## Sources
 

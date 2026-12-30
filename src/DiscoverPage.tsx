@@ -66,6 +66,7 @@ class DiscoverPage extends React.Component<StateProps & OwnProps, DiscoverPageSt
                 definition={definition}
                 instance={instance}
                 library={this.props.library}
+                definitions={WIDGETS}
                 refreshToken={this.state.refreshToken}
                 goToArtist={this.props.goToArtist}
                 onResize={(size) => this.update(resizeWidget(layout, instance.id, size))}

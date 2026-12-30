@@ -243,20 +243,61 @@ export function performerMatches(performer: FetchedPerformer, artist: MatchableA
   return shareAGenre(performer.genres, artist.genres);
 }
 
-/** Keeps only shows featuring someone in the library. */
+/**
+ * Bill entries that are placeholders rather than acts: "TBA", "Special Guests", "+ more". JamBase
+ * mostly lists real performers, but a listing pasted from a venue can carry these, and they are
+ * not someone to discover.
+ */
+const NOT_AN_ARTIST = new RegExp(
+  '^(tba|tbd|tbc|to be announced|more to be announced|special guests?|very special guests?|' +
+  'surprise guests?|guests?|support|supporting acts?|opener|openers|and more|more|' +
+  'and friends|friends|various artists|lineup tba|djs?)$',
+);
+
+export function isPlaceholderPerformer(name: string): boolean {
+  const folded = foldForSearch(name).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  return !folded || NOT_AN_ARTIST.test(folded);
+}
+
+/** A performer on a matched bill who is not in the library: an opener, a co-headliner, a lineup. */
+export interface OtherPerformer {
+  name: string;
+  genres: string[];
+}
+
+/**
+ * Keeps only shows featuring someone in the library, and with each the rest of its bill
+ * (`otherPerformers`) — everyone who matched no library artist, once each, placeholders dropped.
+ * The Discover tab's "On the bill" widget reads them; the sweep already fetched them, so keeping
+ * them costs no calls.
+ */
 export function matchConcerts(
   events: FetchedEvent[],
   byName: Record<string, MatchableArtist[]>,
 ): Concert[] {
   const matched: Record<string, Concert> = {};
+  // per show, the folded names of performers who did match, so a show listed twice cannot put a
+  // library artist from one copy into the other copy's unfamiliar list
+  const matchedKeys: Record<string, Record<string, boolean>> = {};
   events.forEach(({concert, performers}) => {
     const artistIds: string[] = [];
+    const keys: Record<string, boolean> = {};
+    const others: OtherPerformer[] = [];
     performers.forEach((performer) => {
+      let hit = false;
       (byName[nameKey(performer.name)] || []).forEach((artist) => {
-        if (performerMatches(performer, artist) && artistIds.indexOf(artist.id) < 0) {
-          artistIds.push(artist.id);
+        if (performerMatches(performer, artist)) {
+          hit = true;
+          if (artistIds.indexOf(artist.id) < 0) {
+            artistIds.push(artist.id);
+          }
         }
       });
+      if (hit) {
+        keys[nameKey(performer.name)] = true;
+      } else if (!isPlaceholderPerformer(performer.name)) {
+        others.push({genres: performer.genres || [], name: performer.name});
+      }
     });
     if (!artistIds.length) {
       return;
@@ -268,11 +309,25 @@ export function matchConcerts(
           existing.artistIds.push(id);
         }
       });
+      Object.assign(matchedKeys[concert.id], keys);
+      existing.otherPerformers = (existing.otherPerformers || []).concat(others);
       return;
     }
-    matched[concert.id] = Object.assign({}, concert, {artistIds});
+    matchedKeys[concert.id] = keys;
+    matched[concert.id] = Object.assign({}, concert, {artistIds, otherPerformers: others});
   });
-  return Object.values(matched).sort((a, b) => a.date.localeCompare(b.date));
+  return Object.values(matched).map((concert) => {
+    const seen: Record<string, boolean> = Object.assign({}, matchedKeys[concert.id]);
+    const otherPerformers = (concert.otherPerformers || []).filter((performer) => {
+      const key = nameKey(performer.name);
+      if (!key || seen[key]) {
+        return false;
+      }
+      seen[key] = true;
+      return true;
+    });
+    return Object.assign(concert, {otherPerformers});
+  }).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /**

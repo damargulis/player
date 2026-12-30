@@ -101,6 +101,50 @@ describe('matching performers to the library by name', () => {
   });
 });
 
+describe('the rest of the bill (otherPerformers)', () => {
+  it('keeps the performers who are not in the library, with their genres', () => {
+    const [show] = matchConcerts(
+      [ev('e1', '2026-11-01', ['Mac DeMarco', ['Opener One', ['indie']], 'Opener Two'])],
+      byName(),
+    );
+    expect(show.otherPerformers).toStrictEqual([
+      {genres: ['indie'], name: 'Opener One'},
+      {genres: [], name: 'Opener Two'},
+    ]);
+  });
+
+  it('never lists a library artist among them, even from a second copy of the show', () => {
+    const [show] = matchConcerts(
+      [ev('e1', '2026-11-01', ['Mac DeMarco', 'Pixies', 'Warm Up']),
+        ev('e1', '2026-11-01', ['Pixies', 'mac demarco', 'Warm Up'])],
+      byName(),
+    );
+    expect(show.otherPerformers.map((p) => p.name)).toStrictEqual(['Warm Up']);
+  });
+
+  it('lists a performer once however often the bill names them', () => {
+    const [show] = matchConcerts([ev('e1', '2026-11-01', ['Pixies', 'Warm Up', 'WARM-UP'])], byName());
+    expect(show.otherPerformers.map((p) => p.name)).toStrictEqual(['Warm Up']);
+  });
+
+  it('keeps a short name that failed the genre check: it is not the library artist', () => {
+    const [show] = matchConcerts([ev('e1', '2026-11-01', ['Pixies', ['Bob', ['jazz']]])], byName());
+    expect(show.otherPerformers.map((p) => p.name)).toStrictEqual(['Bob']);
+  });
+
+  it('drops placeholders that are not acts', () => {
+    const [show] = matchConcerts(
+      [ev('e1', '2026-11-01', ['Pixies', 'TBA', 'Special Guests', '+ More', 'Real Band'])],
+      byName(),
+    );
+    expect(show.otherPerformers.map((p) => p.name)).toStrictEqual(['Real Band']);
+  });
+
+  it('is an empty list for a bill of library artists alone', () => {
+    expect(matchConcerts([ev('e1', '2026-11-01', ['Pixies'])], byName())[0].otherPerformers).toStrictEqual([]);
+  });
+});
+
 describe('shareAGenre', () => {
   it('matches on a shared word', () => {
     expect(shareAGenre(['rock'], ['Alternative Rock'])).toBe(true);
