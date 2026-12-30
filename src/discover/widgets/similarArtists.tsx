@@ -1,13 +1,13 @@
 import {LibraryState} from '../../redux/actionTypes';
 import {
   ArtistRelation,
+  browseArtistAlbums,
   COVER_ART_BASE,
   getGenreNames,
   lookupArtistRelations,
   musicBrainzUrl,
   parseMbid,
   ReleaseGroupResult,
-  searchRecentReleaseGroups,
 } from '../../extensions/musicbrainz/api';
 import store from '../../redux/store';
 import {DiscoverItem, WidgetDefinition, WidgetSettings} from '../types';
@@ -238,18 +238,19 @@ async function detailsFor(candidate: Candidate, keys: {mbids: Set<string>; names
   if (lookup && memberOfLibraryBand(lookup.relations, keys)) {
     return {genres: [], member: true};
   }
-  const found = await searchRecentReleaseGroups([candidate.mbid], '1000-01-01', SKIPPED_SECONDARY_TYPES)
-    .catch(() => undefined);
+  const found = await browseArtistAlbums(candidate.mbid).catch(() => undefined);
   return {
     genres: lookup ? getGenreNames(lookup.genres).slice(0, 3) : [],
     member: false,
-    pick: found ? pickFromReleaseGroups(found.groups) : undefined,
+    pick: found ? pickFromReleaseGroups(found) : undefined,
   };
 }
 
 export const similarArtists: WidgetDefinition = {
   defaultSize: 'tall',
   description: 'Artists you don\'t have yet, like the ones you play most, each with an album to start on.',
+  loadingMessage: 'Finding artists like the ones you play most. This asks MusicBrainz about each one, ' +
+    'one request a second, so the first load takes a few minutes; after that it is cached for 12 hours.',
   maxAgeMs: 12 * 60 * 60 * 1000,
   settings: [
     {default: 10, key: 'count', label: 'How many', max: 30, min: 1, type: 'number'},

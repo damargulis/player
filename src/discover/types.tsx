@@ -59,6 +59,8 @@ export interface WidgetSetting {
   min?: number;
   max?: number;
   options?: Array<{label: string; value: string}>;
+  /** Choices worked out when the settings open, for lists that change (the models on offer). */
+  optionsFrom?(): Array<{label: string; value: string}>;
 }
 
 export type WidgetSettings = Record<string, number | string>;
@@ -79,6 +81,8 @@ export interface WidgetDefinition {
   Component?: React.ComponentType<WidgetComponentProps>;
   /** What an empty list says, when the generic "Nothing here right now." would mislead. */
   emptyMessage?: string;
+  /** What shows while the first fetch runs, for a widget that takes minutes rather than seconds. */
+  loadingMessage?: string;
   setupHelp?: string;
   /** Items for these settings. Throw with a readable message on failure. */
   fetch?(settings: WidgetSettings): Promise<DiscoverItem[]>;

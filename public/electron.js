@@ -336,6 +336,11 @@ function createWindow() {
     frame: false,
     height: windowSize.DEFAULT_MAX.height,
     webPreferences: {
+      // The renderer does the app's background work — the paced MusicBrainz requests behind New
+      // Releases, buy links and Discover, the hourly concert and release checks — and Chromium
+      // slows a hidden or covered window's timers to about one a minute. A 1.1s pause between
+      // requests became a minute, and one Discover widget took 23 minutes instead of two.
+      backgroundThrottling: false,
       nodeIntegration: true,
       contextIsolation: false,
       enableRemoteModule: true,

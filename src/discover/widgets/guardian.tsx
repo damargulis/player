@@ -132,7 +132,7 @@ export const guardianReviews: WidgetDefinition = {
   ],
   setupHelp: 'Needs a free Guardian Open Platform key: register at https://open-platform.theguardian.com/access/ ' +
     'and add GUARDIAN_API_KEY=... to the same env file as the other keys, then restart the app.',
-  source: {label: 'The Guardian', url: 'https://www.theguardian.com/music/album-reviews'},
+  source: {label: 'The Guardian', url: 'https://www.theguardian.com/tone/albumreview'},
   title: 'Guardian Album Reviews',
   type: 'guardian-album-reviews',
   async fetch(settings: WidgetSettings): Promise<DiscoverItem[]> {

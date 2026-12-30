@@ -181,6 +181,8 @@ export interface CreateMessageParams {
   messages: MessageParam[];
   maxTokens?: number;
   effort?: 'low' | 'medium' | 'high';
+  /** A model other than the DJ's (DJ Picks has its own setting). */
+  model?: string;
 }
 
 export class DJApiError extends Error {
@@ -314,7 +316,7 @@ export async function createMessage(
     stream: true,
     messages,
     // selectedModel() is the override-aware read; DJ_MODEL is only the fallback inside it
-    model: selectedModel(),
+    model: params.model || selectedModel(),
     output_config: {effort: params.effort || 'medium'},
     system: [{type: 'text', text: params.system, cache_control: {type: 'ephemeral'}}],
     thinking: {display: 'summarized', type: 'adaptive'},

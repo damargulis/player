@@ -3,7 +3,18 @@
 A gallery of widgets (`src/DiscoverPage.tsx`), each showing new music from one source. Widgets are
 dragged by their header to reorder, sized from four presets (`SIZES` in `types.tsx`: small, wide,
 tall, large — fixed presets rather than free resizing, which the old React here does badly), and
-configured from their ⚙. The arrangement is saved to `DATA_DIR/discover.json` (`layout.tsx`).
+configured from their ⚙. The arrangement is saved to `DATA_DIR/discover.json` (`layout.tsx`). A drop lands
+**after** the widget dropped on when dragging forward and **before** it when dragging back
+(`dropWidget`); always-before made a drop on the next widget a no-op. `dragover` sets
+`dropEffect = 'move'` to match the drag's `effectAllowed`, and the dragged id travels in the
+`dataTransfer`.
+
+Cards: an artist already in the library is shown by their name being the link to them (a dotted
+underline), with no extra label. A fetch that runs past `FETCH_DEADLINE_MS` (20 min) gives up with
+a message instead of leaving the widget on "Loading…" for good (`withDeadline` in `cache.tsx`);
+`loadingMessage` tells a slow widget's reader what to expect. The main window runs with
+`backgroundThrottling: false` (`public/electron.js`): Chromium otherwise slows a hidden or covered
+window's timers to about one a minute, and every paced MusicBrainz request waits on one.
 
 ## Writing a widget
 
@@ -46,7 +57,7 @@ off for features, lists and videos.
 
 | Widget | Source | Notes |
 |---|---|---|
-| DJ Picks | Anthropic API | `src/discover/dj/`; a separate conversation from the playback DJ, sharing its memory; see src/dj/CLAUDE.md |
+| DJ Picks | Anthropic API | `src/discover/dj/`; a separate conversation from the playback DJ, sharing its memory; see src/dj/CLAUDE.md. Its ⚙ picks the model (`optionsFrom` fills the list from the DJ's Models API cache); the choice is fixed per conversation, since replayed thinking is only valid with the model that wrote it |
 | Best New Music, Latest Pitchfork reviews | pitchfork.com | BNM from the `/reviews/best/albums/` list (the RSS reaches back only ~19 days), each review page's own `musicRating.isBestNewMusic` (other copies on a page belong to related reviews). scores from the same `musicRating` (the review is marked free to read, `isPaywalled: false`) |
 | Album of the Week | Stereogum RSS | album is the `<em>` in the description; blurb from the article's `og:description` |
 | Bandcamp Daily | RSS | Album of the Day by category; each article's embedded player gives the exact `buyUrl` |

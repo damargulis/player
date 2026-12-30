@@ -252,6 +252,8 @@ function formatClock(): string {
 export interface PicksOptions {
   /** Every widget definition, for reading what the others on the page are showing. */
   definitions(): WidgetDefinition[];
+  /** The widget's chosen model, or undefined for the DJ's. Read when a conversation starts. */
+  model?(): string | undefined;
 }
 
 export class PicksConversation {
@@ -260,6 +262,12 @@ export class PicksConversation {
   private busy = false;
   private note?: string;
   private nextId = 1;
+  /**
+   * Fixed for a conversation, from its first ask. Every turn replays the earlier ones, thinking
+   * included, and a thinking block is only valid with the model that wrote it — so a change of
+   * model in the settings applies from the next new conversation.
+   */
+  private model?: string;
   private listeners: Set<() => void> = new Set();
   /** The DJ entry this turn writes into, created on its first text or card. */
   private turnEntryId?: number;
@@ -296,6 +304,7 @@ export class PicksConversation {
     this.messages = [];
     this.entries = [];
     this.note = undefined;
+    this.model = undefined;
     this.emit();
   }
 
@@ -310,6 +319,9 @@ export class PicksConversation {
       return;
     }
     this.busy = true;
+    if (!this.messages.length) {
+      this.model = this.options.model ? this.options.model() : undefined;
+    }
     this.addEntry('user', trimmed);
     const turnStart = this.messages.length;
     this.turnEntryId = undefined;
@@ -402,7 +414,7 @@ export class PicksConversation {
     this.roundHasText = false;
     this.thinking = '';
     return createMessageWithRetry(
-      {messages: this.messages, system: PICKS_SYSTEM_PROMPT, tools: PICKS_TOOLS},
+      {messages: this.messages, model: this.model, system: PICKS_SYSTEM_PROMPT, tools: PICKS_TOOLS},
       {onText: (delta) => this.appendText(delta), onThinking: (delta) => this.appendThinking(delta)},
       (delay) => {
         // the failed attempt's half reply goes; the next attempt streams it again

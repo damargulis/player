@@ -240,3 +240,15 @@
 .discover-drop-end {
   min-height: 40px;
 }
+
+/* an artist already in the library: their name is the link to them, marked only by the underline */
+.discover-artist.known {
+  color: var(--text, #e6e6e6);
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.discover-artist.known:hover {
+  text-decoration-style: solid;
+}

@@ -282,6 +282,15 @@ function urlsOf(relations?: UrlRelation[]): string[] {
     .filter((url): url is string => !!url);
 }
 
+/**
+ * An artist's albums, from the browse endpoint rather than search. Search is the busier service:
+ * on 2026-12-30 it answered 503 to two requests in three, and browse to one in six.
+ */
+export function browseArtistAlbums(artistMbid: string): Promise<ReleaseGroupResult[]> {
+  const url = `${API_BASE}/release-group?artist=${artistMbid}&type=album&fmt=json&limit=100`;
+  return apiFetch(url).then((data: {'release-groups'?: ReleaseGroupResult[]}) => data['release-groups'] || []);
+}
+
 export function lookupReleaseGroup(mbid: string): Promise<ReleaseGroupLookup> {
   // url-rels as well as genres: the relations are how the Wikipedia page is found without
   // guessing urls, and asking for both costs the same single request

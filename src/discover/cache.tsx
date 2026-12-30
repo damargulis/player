@@ -11,6 +11,27 @@ import {DiscoverItem, WidgetDefinition, WidgetSettings} from './types';
 
 const CACHE_FILE = () => `${DATA_DIR}/discover-cache.json`;
 export const DEFAULT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+/**
+ * How long a fetch may run before the widget gives up on it. A fetch that never settled used to
+ * leave its widget on "Loading…" until the app restarted, since every later load joins the one in
+ * flight — Similar artists did, for hours, while MusicBrainz was refusing two requests in three.
+ */
+export const FETCH_DEADLINE_MS = 20 * 60 * 1000;
+
+/** `work`, or a rejection once `ms` have passed. The work itself is not cancelled; it is ignored. */
+export function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('This took too long; it will be tried again on the next refresh.')),
+      ms);
+    work.then((value) => {
+      clearTimeout(timer);
+      resolve(value);
+    }, (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
 
 export interface WidgetCache {
   fetchedAt?: number;
@@ -68,7 +89,7 @@ export function loadItems(instanceId: string, definition: WidgetDefinition, sett
   }
   if (!inFlight[instanceId]) {
     const fetchItems = definition.fetch;
-    inFlight[instanceId] = fetchItems(settings).then((items) => {
+    inFlight[instanceId] = withDeadline(fetchItems(settings), FETCH_DEADLINE_MS).then((items) => {
       const next = {fetchedAt: Date.now(), items, settingsKey: JSON.stringify(settings)};
       store(instanceId, next);
       return next;

@@ -98,19 +98,15 @@ export default class ItemCard extends React.Component<Props, State> {
             <span className="link" onClick={() => item.url && shell.openExternal(item.url)}>{item.title}</span>
           </div>
           <div className="discover-meta">
-            {item.artist && <span className="discover-artist">{item.artist}</span>}
+            {item.artist && (match && match.artistId ? (
+              // an artist already in the library: the name itself goes to their page
+              <span className="discover-artist known" onClick={() => this.props.goToArtist(match.artistId as string)}>
+                {item.artist}
+              </span>
+            ) : <span className="discover-artist">{item.artist}</span>)}
             {item.score && <span className="discover-chip score">{item.score}</span>}
             {item.badge && <span className="discover-chip">{item.badge}</span>}
             {match && match.owned && <span className="discover-chip owned">In library</span>}
-            {match && !match.owned && match.artistId && (
-              <span
-                className="discover-chip known link"
-                onClick={() => this.props.goToArtist(match.artistId as string)}
-                title="An artist in your library"
-              >
-                Artist you have
-              </span>
-            )}
             {item.date && <span className="discover-date">{ago(item.date)}</span>}
           </div>
           {item.blurb && <div className={`discover-blurb ${compact ? 'compact' : ''}`}>{item.blurb}</div>}

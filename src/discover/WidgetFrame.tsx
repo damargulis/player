@@ -17,7 +17,8 @@ interface Props {
   onSettings(settings: WidgetSettings): void;
   onRemove(): void;
   onDragStart(): void;
-  onDrop(): void;
+  /** `draggedId` is the instance that was dragged, read from the drag itself. */
+  onDrop(draggedId: string): void;
 }
 
 interface State {
@@ -66,6 +67,10 @@ export default class WidgetFrame extends React.Component<Props, State> {
         style={{gridColumn: `span ${size.cols}`, gridRow: `span ${size.rows}`}}
         onDragOver={(evt) => {
           evt.preventDefault();
+          // must match the drag's effectAllowed ('move'); left as the default, Chromium treats the
+          // hover as a copy, the two disagree, and it cancels the drop on release — the target
+          // highlighted and letting go did nothing
+          evt.dataTransfer.dropEffect = 'move';
           if (!this.state.dragOver) {
             this.setState({dragOver: true});
           }
@@ -74,7 +79,7 @@ export default class WidgetFrame extends React.Component<Props, State> {
         onDrop={(evt) => {
           evt.preventDefault();
           this.setState({dragOver: false});
-          this.props.onDrop();
+          this.props.onDrop(evt.dataTransfer.getData('text/plain'));
         }}
       >
         <div
@@ -133,7 +138,7 @@ export default class WidgetFrame extends React.Component<Props, State> {
                 value={String(settings[setting.key])}
                 onChange={(evt) => this.props.onSettings({[setting.key]: evt.target.value})}
               >
-                {(setting.options || []).map((option) => (
+                {(setting.optionsFrom ? setting.optionsFrom() : setting.options || []).map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </select>
@@ -178,7 +183,7 @@ export default class WidgetFrame extends React.Component<Props, State> {
     if (!data.items.length) {
       return (
         <div className="discover-empty">
-          {loading ? 'Loading…' : data.error ? data.error : definition.emptyMessage || 'Nothing here right now.'}
+          {loading ? definition.loadingMessage || 'Loading…' : data.error ? data.error : definition.emptyMessage || 'Nothing here right now.'}
         </div>
       );
     }

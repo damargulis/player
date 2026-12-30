@@ -3,9 +3,9 @@ import {forget} from './discover/cache';
 import './DiscoverPage.css';
 import {
   addWidget,
+  dropWidget,
   Layout,
   loadLayout,
-  moveWidget,
   removeWidget,
   resizeWidget,
   saveLayout,
@@ -76,7 +76,7 @@ class DiscoverPage extends React.Component<StateProps & OwnProps, DiscoverPageSt
                   this.update(removeWidget(layout, instance.id));
                 }}
                 onDragStart={() => this.setState({dragging: instance.id})}
-                onDrop={() => this.drop(instance.id)}
+                onDrop={(draggedId) => this.drop(draggedId, instance.id)}
               />
             );
           })}
@@ -85,10 +85,13 @@ class DiscoverPage extends React.Component<StateProps & OwnProps, DiscoverPageSt
           )}
           <div
             className="discover-drop-end"
-            onDragOver={(evt) => evt.preventDefault()}
+            onDragOver={(evt) => {
+              evt.preventDefault();
+              evt.dataTransfer.dropEffect = 'move';
+            }}
             onDrop={(evt) => {
               evt.preventDefault();
-              this.drop(undefined);
+              this.drop(evt.dataTransfer.getData('text/plain'), undefined);
             }}
           />
         </div>
@@ -103,9 +106,11 @@ class DiscoverPage extends React.Component<StateProps & OwnProps, DiscoverPageSt
     }
   }
 
-  private drop(beforeId: string | undefined): void {
-    if (this.state.dragging) {
-      this.update(moveWidget(this.state.layout, this.state.dragging, beforeId));
+  private drop(draggedId: string, targetId: string | undefined): void {
+    // the drag carries its own id; the state is the fallback for a drag that lost it
+    const dragged = draggedId || this.state.dragging;
+    if (dragged) {
+      this.update(dropWidget(this.state.layout, dragged, targetId));
     }
     this.setState({dragging: undefined});
   }

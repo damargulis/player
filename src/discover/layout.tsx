@@ -59,6 +59,24 @@ export function moveWidget(layout: Layout, id: string, beforeId?: string): Layou
   return {widgets: rest};
 }
 
+/**
+ * Where a widget dropped on another lands: after it when dragged forward, before it when dragged
+ * back. "Always before the target" meant dropping on the next widget changed nothing, and dragging
+ * down the grid always landed one short, so letting go looked like it did nothing.
+ */
+export function dropWidget(layout: Layout, id: string, targetId: string | undefined): Layout {
+  const from = layout.widgets.findIndex((widget) => widget.id === id);
+  const to = targetId === undefined ? -1 : layout.widgets.findIndex((widget) => widget.id === targetId);
+  if (from < 0 || to < 0 || from === to) {
+    return to < 0 && from >= 0 ? moveWidget(layout, id, undefined) : layout;
+  }
+  if (from < to) {
+    const next = layout.widgets[to + 1];
+    return moveWidget(layout, id, next ? next.id : undefined);
+  }
+  return moveWidget(layout, id, targetId);
+}
+
 export function resizeWidget(layout: Layout, id: string, size: WidgetSize): Layout {
   return {widgets: layout.widgets.map((widget) => (widget.id === id ? {...widget, size} : widget))};
 }

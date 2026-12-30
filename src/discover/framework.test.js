@@ -1,5 +1,5 @@
-import {addWidget, defaultLayout, moveWidget, removeWidget, resizeWidget, updateSettings} from "./layout";
-import {isFresh} from "./cache";
+import {addWidget, defaultLayout, dropWidget, moveWidget, removeWidget, resizeWidget, updateSettings} from "./layout";
+import {isFresh, withDeadline} from "./cache";
 import {parseFeed, plainText, withinDays} from "./feed";
 import {settingsFor} from "./types";
 import {splitAlbumOfTheWeek} from "./widgets/stereogum";
@@ -17,6 +17,16 @@ describe("layout", () => {
     expect(ids(moveWidget(layout, c, a))).toEqual(["c", "a", "b"]);
     expect(ids(moveWidget(layout, a, undefined))).toEqual(["b", "c", "a"]);
     expect(ids(moveWidget(layout, a, a))).toEqual(["a", "b", "c"]);
+  });
+
+  it("drops a widget after the one it lands on when dragged forward, before it when dragged back", () => {
+    const layout = defaultLayout(["a", "b", "c", "d"].map((type) => ({defaultSize: "small", description: "", title: type, type})));
+    const [a, b, , d] = layout.widgets.map((widget) => widget.id);
+    expect(ids(dropWidget(layout, a, b))).toEqual(["b", "a", "c", "d"]);
+    expect(ids(dropWidget(layout, a, d))).toEqual(["b", "c", "d", "a"]);
+    expect(ids(dropWidget(layout, d, b))).toEqual(["a", "d", "b", "c"]);
+    expect(ids(dropWidget(layout, b, b))).toEqual(["a", "b", "c", "d"]);
+    expect(ids(dropWidget(layout, a, undefined))).toEqual(["b", "c", "d", "a"]);
   });
 
   it("resizes, configures, removes and adds without touching the others", () => {
@@ -78,5 +88,13 @@ describe("feeds", () => {
     expect(withinDays(undefined, 7)).toBe(true);
     expect(withinDays(new Date(Date.now() - 3 * 864e5).toISOString(), 7)).toBe(true);
     expect(withinDays(new Date(Date.now() - 9 * 864e5).toISOString(), 7)).toBe(false);
+  });
+});
+
+describe("the fetch deadline", () => {
+  it("gives up on work that never settles, and passes through work that does", async () => {
+    await expect(withDeadline(new Promise(() => undefined), 20)).rejects.toThrow(/took too long/);
+    await expect(withDeadline(Promise.resolve(3), 1000)).resolves.toBe(3);
+    await expect(withDeadline(Promise.reject(new Error("503")), 1000)).rejects.toThrow("503");
   });
 });

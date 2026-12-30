@@ -15,14 +15,6 @@
   padding: 6px 0 8px;
   border-bottom: 1px solid var(--border);
 }
-
-.djpicks-cost {
-  flex: 1;
-  min-width: 120px;
-  font-size: 11.5px;
-  color: var(--text-faint);
-}
-
 .djpicks-log {
   flex: 1;
   min-height: 0;

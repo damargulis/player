@@ -1,7 +1,7 @@
 import {apiKeyHelp, getApiKey, modelLabel} from '../../dj/api';
 import '../djPicks.css';
 import ItemCard from '../ItemCard';
-import {selectedModel} from '../../dj/models';
+import {availableModels, selectedModel} from '../../dj/models';
 import {conversationFor, PICKS_TYPE, PicksConversation, PicksEntry, PicksState} from '../dj/picks';
 import React from 'react';
 import {DiscoverItem, WidgetComponentProps, WidgetDefinition} from '../types';
@@ -25,7 +25,10 @@ class DJPicks extends React.Component<WidgetComponentProps, State> {
   constructor(props: WidgetComponentProps) {
     super(props);
     // read when asking, so the DJ sees the widgets as they are then
-    this.conversation = conversationFor(props.instanceId, {definitions: () => this.props.definitions});
+    this.conversation = conversationFor(props.instanceId, {
+      definitions: () => this.props.definitions,
+      model: () => String(this.props.settings.model || '') || undefined,
+    });
     this.state = {chat: this.conversation.getState(), draft: ''};
   }
 
@@ -54,10 +57,6 @@ class DJPicks extends React.Component<WidgetComponentProps, State> {
           <button className="button-primary" disabled={chat.busy} onClick={() => this.suggest()}>
             Suggest albums
           </button>
-          <span className="djpicks-cost">
-            {`Each ask makes a few requests to ${modelLabel(selectedModel())} (more when it searches the web), ` +
-              'billed to your Anthropic key.'}
-          </span>
           {chat.entries.length > 0 && (
             <button disabled={chat.busy} onClick={() => this.conversation.reset()} title="Forget this conversation">
               New conversation
@@ -154,7 +153,22 @@ export const djPicks: WidgetDefinition = {
   defaultSize: 'large',
   description: 'Ask the DJ which albums to buy: one click for suggestions, or ask for something specific.',
   isConfigured: () => Boolean(getApiKey()),
-  settings: [{default: 5, key: 'count', label: 'How many to suggest', max: 10, min: 1, type: 'number'}],
+  settings: [
+    {default: 5, key: 'count', label: 'How many to suggest', max: 10, min: 1, type: 'number'},
+    {
+      default: '',
+      key: 'model',
+      label: 'Model (for new conversations)',
+      // the same list the DJ page offers, fetched from the Models API and cached
+      optionsFrom: () => [{label: `Same as the DJ (${modelLabel(selectedModel())})`, value: ''}]
+        .concat(availableModels().map((model) => ({
+          // before the first fetch the default is listed under its bare id
+          label: model.displayName && model.displayName !== model.id ? model.displayName : modelLabel(model.id),
+          value: model.id,
+        }))),
+      type: 'select',
+    },
+  ],
   setupHelp: `DJ Picks uses the Anthropic API, like the DJ. ${apiKeyHelp()}`,
   title: 'DJ Picks',
   type: PICKS_TYPE,

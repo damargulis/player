@@ -215,6 +215,19 @@ describe("DJ Picks", () => {
     expect(bodies[0].system[0].text).toBe(PICKS_SYSTEM_PROMPT);
   });
 
+  it("uses the widget's model when one is chosen, fixed for the conversation until it is reset", async () => {
+    let chosen = "claude-sonnet-5-5";
+    const conversation = new PicksConversation({definitions: () => DEFINITIONS, model: () => chosen});
+    responses = [reply("one"), reply("two"), reply("three")];
+    await conversation.ask("hello");
+    chosen = "claude-haiku-5-5";
+    // a thinking block is only valid with the model that wrote it, so a mid-conversation change waits
+    await conversation.ask("and another");
+    conversation.reset();
+    await conversation.ask("fresh start");
+    expect(bodies.map((body) => body.model)).toEqual(["claude-sonnet-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]);
+  });
+
   it("sends what the other widgets are showing, and the library profile, with the first ask", async () => {
     responses = [reply("hi")];
     await fresh().ask("hello");
