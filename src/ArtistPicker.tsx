@@ -31,6 +31,8 @@ interface StateProps {
 interface OwnProps {
   artists: Artist[];
   scrollPosition?: number;
+  /** Shown at the start of the toolbar when this is a narrowed list, e.g. one Stats issue. */
+  heading?: React.ReactNode;
   goToArtist(artistId: string): void;
 }
 
@@ -82,6 +84,7 @@ class ArtistPicker extends React.Component<ArtistPickerProps, ArtistPickerState>
             }}
           />
         </Modal>
+        {this.props.heading}
         <button onClick={() => this.withErrors()}>Show Wiki Status</button>
         <SearchBar onSearch={(search) => this.onSearch(search)} />
         <RunExtensionsButton

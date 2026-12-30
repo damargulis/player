@@ -403,3 +403,11 @@
   font-weight: 400;
   opacity: 0.8;
 }
+
+.issueRow {
+  cursor: pointer;
+}
+
+.issueRow:hover td {
+  background: var(--surface);
+}

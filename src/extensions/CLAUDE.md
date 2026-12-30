@@ -110,8 +110,13 @@ per-track, Wikipedia and MusicBrainz per album and artist, plus a MusicBrainz ro
 ## Errors: facts about the entity, and who stands behind them
 
 The Stats page's **Free of errors and warnings** shows the share of albums and artists with no
-error at all, then the share free of each kind — higher is better, like the coverage table, and
-rounded **down** so 100% only ever means nothing is flagged.
+error or warning at all, then the share free of each kind — higher is better, like the coverage
+table, and rounded **down** so 100% only ever means nothing is flagged. Warnings are the per-track
+hints (`Track.warning`: a title the sources spell differently, featured artists missing), counted
+against the album, where they are accepted or dismissed. Every row opens the album or artist grid
+narrowed to what it counts (`IssueListPage`), computed live so a fixed one drops out, and that
+grid's Run extensions covers just those. What counts as an issue lives in one place,
+`src/libraryIssues.tsx`, for both the counts and the lists.
 
 `entity.errors` is a list of **gaps**, not failures, and each kind is kept honest a different way:
 

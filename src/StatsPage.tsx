@@ -1,7 +1,7 @@
 import {Album, Artist, Genre, Track} from './redux/actionTypes';
 import {loadState} from './backup/cloudBackup';
-import {ExtensionError} from './extensions/errors';
 import * as log from './eventLog';
+import {ANY_ISSUE, IssueEntity, issueLabel, issuesOf, isWarning} from './libraryIssues';
 import {loadMusicState} from './backup/musicBackup';
 import * as React from 'react';
 import {connect} from 'react-redux';
@@ -13,6 +13,8 @@ interface OwnProps {
   goToAlbum(albumId: string): void;
   goToArtist(artistId: string): void;
   goToTrack(trackId: string): void;
+  /** Opens the albums or artists with one issue (or any, `ANY_ISSUE`). */
+  showIssue(entity: IssueEntity, issue: string): void;
 }
 
 interface StateProps {
@@ -108,19 +110,6 @@ function formatDuration(ms: number): string {
   const mins = Math.floor(ms / 60000) % 60;
   return `${hours}h ${mins}m`;
 }
-
-/** Short names for the extension errors, for the Stats page's breakdown. */
-const ERROR_LABELS: Record<string, string> = {
-  [ExtensionError.ALBUM_ART]: 'No album art',
-  [ExtensionError.GENRE]: 'No genres',
-  [ExtensionError.LOOKUP]: 'Lookup failed',
-  [ExtensionError.NO_MATCH]: 'No match',
-  [ExtensionError.PARSER]: 'Parser error',
-  [ExtensionError.PIC]: 'No picture',
-  [ExtensionError.TRACK]: 'Track count differs',
-  [ExtensionError.TRACKLIST]: 'Unreadable tracklist',
-  [ExtensionError.YEAR]: 'No year',
-};
 
 class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
 
@@ -225,18 +214,23 @@ class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
   }
 
   /**
-   * How much of the library is free of extension errors (`entity.errors`), and of each kind.
-   * Higher is better, like coverage above it: 100% means nothing is flagged. The totals alone hide
-   * which problem it is — on this library 722 of the 904 flagged albums are a track count that
-   * disagrees with the sources — so each total is broken down beneath it.
+   * How much of the library is free of errors and warnings (`libraryIssues.tsx`), and of each
+   * kind. Higher is better, like coverage above it: 100% means nothing is flagged. Every row opens
+   * a list of the albums or artists it counts.
    */
   private renderErrors(): JSX.Element {
-    const sections: Array<[string, Array<Album | Artist>]> = [
-      ['Albums', Object.values(this.props.albums)],
-      ['Artists', Object.values(this.props.artists)],
+    const sections: Array<[IssueEntity, string, Array<Album | Artist>]> = [
+      ['album', 'Albums', Object.values(this.props.albums)],
+      ['artist', 'Artists', Object.values(this.props.artists)],
     ];
-    const row = (key: string, label: string, clean: number, total: number, count: string, kind: boolean) => (
-      <tr key={key} className={kind ? 'errorKind' : undefined}>
+    const row = (entity: IssueEntity, issue: string, label: string, clean: number, total: number,
+                 count: string) => (
+      <tr
+        key={`${entity}-${issue}`}
+        className={`issueRow ${issue === ANY_ISSUE ? '' : 'errorKind'}`}
+        onClick={() => this.props.showIssue(entity, issue)}
+        title="Show them"
+      >
         <td className="coverageName">{label}</td>
         <td className="coverageBarCell">
           <div className="coverageBar">
@@ -252,28 +246,35 @@ class StatsPage extends React.Component<StatsPageProps, StatsPageState> {
         <h3>Free of errors and warnings</h3>
         <table className="coverageTable">
           <tbody>
-            {sections.map(([label, items]) => {
+            {sections.map(([entity, label, items]) => {
               const total = items.length;
-              const flagged = items.filter((item) => item.errors && item.errors.length).length;
+              let flagged = 0;
               const byKind: Record<string, number> = {};
-              items.forEach((item) => (item.errors || []).forEach((error) => {
-                byKind[error] = (byKind[error] || 0) + 1;
-              }));
-              const kinds = Object.keys(byKind).sort((a, b) => byKind[b] - byKind[a]);
+              items.forEach((item) => {
+                const issues = issuesOf(entity, item, this.props.tracks);
+                flagged += issues.length ? 1 : 0;
+                issues.forEach((issue) => {
+                  byKind[issue] = (byKind[issue] || 0) + 1;
+                });
+              });
+              // errors first, largest first; then warnings, which are suggestions rather than gaps
+              const kinds = Object.keys(byKind).sort((a, b) =>
+                Number(isWarning(a)) - Number(isWarning(b)) || byKind[b] - byKind[a]);
               return (
-                <React.Fragment key={label}>
-                  {row(label, label, total - flagged, total,
-                    `${(total - flagged).toLocaleString()} / ${total.toLocaleString()} clean`, false)}
-                  {kinds.map((kind) => row(`${label}-${kind}`, ERROR_LABELS[kind] || kind, total - byKind[kind],
-                    total, `${byKind[kind].toLocaleString()} affected`, true))}
+                <React.Fragment key={entity}>
+                  {row(entity, ANY_ISSUE, label, total - flagged, total,
+                    `${(total - flagged).toLocaleString()} / ${total.toLocaleString()} clean`)}
+                  {kinds.map((kind) => row(entity, kind, `${issueLabel(kind)}${isWarning(kind) ? ' (warning)' : ''}`,
+                    total - byKind[kind], total, `${byKind[kind].toLocaleString()} affected`))}
                 </React.Fragment>
               );
             })}
           </tbody>
         </table>
         <div className="coverageNote">
-          Each kind is the share without that problem. One album or artist can have several, so
-          the kinds do not add up to the total.
+          Each kind is the share without that problem; click any row for the list. One album or
+          artist can have several, so the kinds do not add up to the total. Warnings are the track
+          hints an album page offers to accept.
         </div>
       </div>
     );

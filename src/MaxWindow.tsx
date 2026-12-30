@@ -11,6 +11,8 @@ import {ipcRenderer, remote} from 'electron';
 import GenrePicker from './GenrePicker';
 import Header from './Header';
 import {describeDownloads, inDownloads} from './importGuard';
+import IssueListPage from './IssueListPage';
+import {IssueEntity} from './libraryIssues';
 import {boundTo} from './redux/memo';
 import NewReleasesPage from './NewReleasesPage';
 import NewTracksPage from './NewTracksPage';
@@ -197,6 +199,7 @@ class MaxWindow extends React.Component<MaxWindowProps, MaxWindowState> {
           goToAlbum={(albumId) => this.goToAlbum(albumId)}
           goToArtist={(artistId) => this.goToArtist(artistId)}
           goToTrack={(trackId) => this.goToTrack(trackId)}
+          showIssue={(entity, issue) => this.showIssue(entity, issue)}
         />
       );
     default:
@@ -265,6 +268,22 @@ class MaxWindow extends React.Component<MaxWindowProps, MaxWindowState> {
         goForward={() => this.goForward()}
         goToAlbum={(albumId) => this.goToAlbum(albumId)}
         goToArtistPicker={() => this.setType('artist')}
+      />
+    );
+    const curScene = this.state.curScene + 1;
+    this.setState({scenes, curScene});
+  }
+
+  /** The albums or artists behind one Stats issue row, as a scene so Back returns to Stats. */
+  private showIssue(entity: IssueEntity, issue: string): void {
+    const scenes = this.state.scenes.slice(0, this.state.curScene + 1);
+    scenes.push(
+      <IssueListPage
+        entity={entity}
+        issue={issue}
+        goBack={() => this.goBack()}
+        goToAlbum={(albumId) => this.goToAlbum(albumId)}
+        goToArtist={(artistId) => this.goToArtist(artistId)}
       />
     );
     const curScene = this.state.curScene + 1;

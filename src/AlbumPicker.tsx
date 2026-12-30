@@ -22,6 +22,8 @@ Modal.setAppElement('#root');
 interface OwnProps {
   albums: Album[];
   scrollPosition?: number;
+  /** Shown at the start of the toolbar when this is a narrowed list, e.g. one Stats issue. */
+  heading?: React.ReactNode;
   goToAlbum(albumId: string): void;
 }
 
@@ -109,6 +111,7 @@ class AlbumPicker extends React.Component<AlbumPickerProps, AlbumPickerState> {
           />
         </Modal>
         <div id="sortPicker" style={{textAlign: 'center'}}>
+          {this.props.heading}
           <button onClick={() => this.chooseSort(this.sortByName)}>Name</button>
           <button onClick={() => this.chooseSort(this.sortByArtist)}>Artist</button>
           <button onClick={() => this.chooseSort(this.sortByYear)}>Year</button>
