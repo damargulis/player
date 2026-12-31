@@ -12,20 +12,21 @@ interface Props {
   definitions: WidgetDefinition[];
   /** Bumped by the page's Refresh all. */
   refreshToken: number;
+  /** This widget is being carried, or is where it would land. */
+  carried: boolean;
+  dropTarget: boolean;
   goToArtist(artistId: string): void;
   onResize(size: WidgetSize): void;
   onSettings(settings: WidgetSettings): void;
   onRemove(): void;
-  onDragStart(): void;
-  /** `draggedId` is the instance that was dragged, read from the drag itself. */
-  onDrop(draggedId: string): void;
+  /** Pressing on the header starts a move; the page follows the mouse from there. */
+  onGrab(evt: React.MouseEvent): void;
 }
 
 interface State {
   data: WidgetCache;
   loading: boolean;
   showSettings: boolean;
-  dragOver: boolean;
 }
 
 /**
@@ -38,7 +39,7 @@ export default class WidgetFrame extends React.Component<Props, State> {
 
   constructor(props: Props) {
     super(props);
-    this.state = {data: cachedItems(props.instance.id), dragOver: false, loading: false, showSettings: false};
+    this.state = {data: cachedItems(props.instance.id), loading: false, showSettings: false};
   }
 
   public componentDidMount(): void {
@@ -63,35 +64,11 @@ export default class WidgetFrame extends React.Component<Props, State> {
     const size = SIZES[instance.size];
     return (
       <div
-        className={`discover-widget ${this.state.dragOver ? 'drag-over' : ''}`}
+        className={`discover-widget ${this.props.dropTarget ? 'drag-over' : ''} ${this.props.carried ? 'carried' : ''}`}
         style={{gridColumn: `span ${size.cols}`, gridRow: `span ${size.rows}`}}
-        onDragOver={(evt) => {
-          evt.preventDefault();
-          // must match the drag's effectAllowed ('move'); left as the default, Chromium treats the
-          // hover as a copy, the two disagree, and it cancels the drop on release — the target
-          // highlighted and letting go did nothing
-          evt.dataTransfer.dropEffect = 'move';
-          if (!this.state.dragOver) {
-            this.setState({dragOver: true});
-          }
-        }}
-        onDragLeave={() => this.setState({dragOver: false})}
-        onDrop={(evt) => {
-          evt.preventDefault();
-          this.setState({dragOver: false});
-          this.props.onDrop(evt.dataTransfer.getData('text/plain'));
-        }}
+        data-instance-id={instance.id}
       >
-        <div
-          className="discover-widget-header"
-          draggable={true}
-          onDragStart={(evt) => {
-            evt.dataTransfer.effectAllowed = 'move';
-            evt.dataTransfer.setData('text/plain', instance.id);
-            this.props.onDragStart();
-          }}
-          title="Drag to reorder"
-        >
+        <div className="discover-widget-header" onMouseDown={(evt) => this.props.onGrab(evt)} title="Drag to reorder">
           <span className="discover-widget-title">{definition.title}</span>
           {definition.source && (
             <span className="discover-widget-source link" onClick={() => this.openSource()}>

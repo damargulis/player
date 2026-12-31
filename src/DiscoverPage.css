@@ -236,10 +236,6 @@
   color: var(--warning, #d29922);
 }
 
-/* dropping past the last widget moves it to the end */
-.discover-drop-end {
-  min-height: 40px;
-}
 
 /* an artist already in the library: their name is the link to them, marked only by the underline */
 .discover-artist.known {
@@ -251,4 +247,16 @@
 
 .discover-artist.known:hover {
   text-decoration-style: solid;
+}
+
+/* the widget being moved */
+.discover-widget.carried {
+  opacity: 0.45;
+}
+
+/* while moving: no text selection, and the hand everywhere */
+body.discover-moving,
+body.discover-moving * {
+  cursor: grabbing !important;
+  user-select: none;
 }

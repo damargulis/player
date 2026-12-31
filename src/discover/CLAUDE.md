@@ -3,11 +3,16 @@
 A gallery of widgets (`src/DiscoverPage.tsx`), each showing new music from one source. Widgets are
 dragged by their header to reorder, sized from four presets (`SIZES` in `types.tsx`: small, wide,
 tall, large — fixed presets rather than free resizing, which the old React here does badly), and
-configured from their ⚙. The arrangement is saved to `DATA_DIR/discover.json` (`layout.tsx`). A drop lands
-**after** the widget dropped on when dragging forward and **before** it when dragging back
-(`dropWidget`); always-before made a drop on the next widget a no-op. `dragover` sets
-`dropEffect = 'move'` to match the drag's `effectAllowed`, and the dragged id travels in the
-`dataTransfer`.
+configured from their ⚙. The arrangement is saved to `DATA_DIR/discover.json` (`layout.tsx`). **Moving uses plain mouse
+events, not HTML5 drag and drop** (`grab` in `DiscoverPage.tsx`): press on a header, move over
+another widget (it highlights, the carried one fades), release. HTML5 drag and drop in this
+Electron window highlighted the targets and then dropped nothing on release, through two fixes
+that only the browser's own drag gesture could have tested, which DevTools cannot start here.
+Mouse events can be driven through `Input.dispatchMouseEvent` and were checked that way, both
+directions. A drop lands **after** the target going forward and **before** it going back
+(`dropWidget`). Presses on the header's buttons, menus and links are left alone. Note when testing
+with synthetic input: a widget below the window's visible area, or the part of one under the
+player bar, receives nothing.
 
 Cards: an artist already in the library is shown by their name being the link to them (a dotted
 underline), with no extra label. A fetch that runs past `FETCH_DEADLINE_MS` (20 min) gives up with
