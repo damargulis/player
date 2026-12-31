@@ -111,7 +111,13 @@ export default class ItemCard extends React.Component<Props, State> {
           </div>
           {item.blurb && <div className={`discover-blurb ${compact ? 'compact' : ''}`}>{item.blurb}</div>}
           <div className="discover-actions">
-            {item.url && <button onClick={() => shell.openExternal(item.url as string)}>Read</button>}
+            {item.links && item.links.length
+              ? item.links.map((link) => (
+                <button key={link.url} onClick={() => shell.openExternal(link.url)} title={`Read ${link.label}`}>
+                  {link.label}
+                </button>
+              ))
+              : item.url && <button onClick={() => shell.openExternal(item.url as string)}>Read</button>}
             {buy && !(match && match.owned) && (
               <button className={`discover-buy ${buy.kind}`} onClick={() => shell.openExternal(buy.url)}>
                 {BUY_LABELS[buy.kind]}

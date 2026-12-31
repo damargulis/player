@@ -72,10 +72,7 @@ export function findConsensus(outlets: OutletItems[], days: number, minOutlets: 
     }
   });
   const outletsOf = (group: Consensus) => new Set(group.mentions.map((mention) => mention.outlet)).size;
-  const latest = (group: Consensus) => Math.max(...group.mentions.map((mention) => {
-    const at = mention.item.date ? new Date(mention.item.date).getTime() : 0;
-    return isNaN(at) ? 0 : at;
-  }));
+  const latest = (group: Consensus) => Math.max(...group.mentions.map((mention) => timeOf(mention.item.date)));
   return Object.values(groups)
     .filter((group) => outletsOf(group) >= minOutlets)
     .sort((a, b) => outletsOf(b) - outletsOf(a) || latest(b) - latest(a));
@@ -96,9 +93,26 @@ export function verdicts(group: Consensus): string {
     .join(' · ');
 }
 
+function timeOf(date?: string): number {
+  const at = date ? new Date(date).getTime() : 0;
+  return isNaN(at) ? 0 : at;
+}
+
+/** One link per outlet, to its own review: the first of its mentions that has a url. */
+export function reviewLinks(group: Consensus): Array<{label: string; url: string}> {
+  const links: Array<{label: string; url: string}> = [];
+  group.mentions.forEach(({outlet, item}) => {
+    if (item.url && !links.some((link) => link.label === outlet)) {
+      links.push({label: outlet, url: item.url});
+    }
+  });
+  return links;
+}
+
 /** The card: the album, which outlets and what they said, the newest review to read, a cover from any. */
 export function consensusItem(group: Consensus): DiscoverItem {
-  const newest = group.mentions.slice().sort((a, b) => (b.item.date || '').localeCompare(a.item.date || ''))[0];
+  // by time, not by text: feeds write "Mon, 01 Dec 2026" and APIs "2026-12-04", which sort wrongly as strings
+  const newest = group.mentions.slice().sort((a, b) => timeOf(b.item.date) - timeOf(a.item.date))[0];
   const withImage = group.mentions.find((mention) => mention.item.image);
   const withBuy = group.mentions.find((mention) => mention.item.buyUrl);
   const outlets = new Set(group.mentions.map((mention) => mention.outlet)).size;
@@ -111,6 +125,7 @@ export function consensusItem(group: Consensus): DiscoverItem {
     date: newest.item.date,
     id: `consensus:${nameMatchKey(group.artist)}|${titleKey(group.title)}`,
     image: withImage ? withImage.item.image : undefined,
+    links: reviewLinks(group),
     title: group.title,
     url: newest.item.url,
   };

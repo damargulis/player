@@ -32,6 +32,11 @@ export interface DiscoverItem {
   blurb?: string;
   /** Where to read more: the review, the article, the video. */
   url?: string;
+  /**
+   * Several places to read, each its own button in place of **Read** — Critics' consensus links
+   * every outlet's review, where a single Read could only have picked one of them.
+   */
+  links?: Array<{label: string; url: string}>;
   image?: string;
   /** ISO date or date-time the source published it. */
   date?: string;

@@ -50,13 +50,29 @@ describe("critics' consensus", () => {
   it("builds the card from what each outlet said", () => {
     const [group] = findConsensus([
       {items: [album("Able Baker", "Able Baker", {badge: "Best New Music", image: "https://img", score: "8.2"})], outlet: "Pitchfork"},
-      {items: [album("Able Baker", "Able Baker", {buyUrl: "https://ab.bandcamp.com/album/ab", date: daysAgo(1)})],
+      {items: [album("Able Baker", "Able Baker", {buyUrl: "https://ab.bandcamp.com/album/ab", date: daysAgo(1),
+        url: "https://daily.bandcamp.com/able-baker"})],
         outlet: "Bandcamp Daily"},
     ], 30, 2, NOW);
     expect(verdicts(group)).toBe("Pitchfork (Best New Music, 8.2) · Bandcamp Daily");
     expect(consensusItem(group)).toMatchObject({
       album: {artist: "Able Baker", title: "Able Baker"}, badge: "2 outlets", buyUrl: "https://ab.bandcamp.com/album/ab",
-      image: "https://img", url: "https://example.com/Able Baker",
+      image: "https://img", url: "https://daily.bandcamp.com/able-baker",
     });
+    // every outlet's own review, not just the newest
+    expect(consensusItem(group).links).toEqual([
+      {label: "Pitchfork", url: "https://example.com/Able Baker"},
+      {label: "Bandcamp Daily", url: "https://daily.bandcamp.com/able-baker"},
+    ]);
+  });
+});
+
+describe("critics' consensus dates", () => {
+  it("takes the newest mention by time, whatever format each source writes its date in", () => {
+    const [group] = findConsensus([
+      {items: [album("K", "E", {date: "Mon, 01 Dec 2026 05:00:00 +0000", url: "https://stereogum"})], outlet: "Stereogum"},
+      {items: [album("K", "E", {date: "2026-12-04T07:00:00Z", url: "https://guardian"})], outlet: "The Guardian"},
+    ], 3650, 2, Date.parse("2026-12-30T00:00:00Z"));
+    expect(consensusItem(group)).toMatchObject({date: "2026-12-04T07:00:00Z", url: "https://guardian"});
   });
 });
