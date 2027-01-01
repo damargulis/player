@@ -113,7 +113,9 @@ class ConcertsPage extends React.Component<ConcertsPageProps, ConcertsPageState>
     this.mounted = true;
     const cache = loadCache();
     // opening the tab counts as having looked: drop the badge but keep the markers on screen
-    this.setState({cache, highlighted: cache.unseen});
+    // open on what is new when there is any; otherwise the usual default. Only here, on opening:
+    // a refresh that lands while the page is open adds markers but never switches the filter.
+    this.setState({cache, filter: cache.unseen.length ? 'new' : this.state.filter, highlighted: cache.unseen});
     markSeen();
     setUnseenCount(0);
     // only reaches the network when the cache has aged out, so opening the tab is usually free

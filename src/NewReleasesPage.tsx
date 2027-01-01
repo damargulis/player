@@ -84,7 +84,9 @@ class NewReleasesPage extends React.Component<NewReleasesPageProps, NewReleasesP
     this.mounted = true;
     const cache = loadCache();
     // opening the page counts as having looked: drop the count but keep the markers on screen
-    this.setState({cache, highlighted: cache.unseen});
+    // open on what is new when there is any; otherwise the usual default. Only here, on opening:
+    // a refresh that lands while the page is open adds markers but never switches the filter.
+    this.setState({cache, filter: cache.unseen.length ? 'new' : this.state.filter, highlighted: cache.unseen});
     markSeen();
     setUnseenCount(0);
     // only when the background itself would, so a failure is not retried on every visit
